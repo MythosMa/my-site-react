@@ -92,6 +92,27 @@ const Header = ({ lng }: { lng: string }) => {
           <LanguageSwitcher lng={lng} />
         </div>
       </div>
+
+      {/* 移动端：横向滚动导航 */}
+      <nav className="flex gap-1 overflow-x-auto px-4 pb-2.5 md:hidden">
+        {NAV_ITEMS.map((item) => {
+          const isCurrent = currentPage === item.key;
+          return (
+            <Link
+              key={item.key}
+              href={`/${lng}/${item.href}`}
+              className={[
+                "shrink-0 rounded-full px-3.5 py-1.5 text-[13px] transition-colors",
+                isCurrent
+                  ? "bg-cyan/10 font-medium text-cyan"
+                  : "text-ink-dim hover:text-ink",
+              ].join(" ")}
+            >
+              {t(item.key)}
+            </Link>
+          );
+        })}
+      </nav>
     </motion.header>
   );
 };

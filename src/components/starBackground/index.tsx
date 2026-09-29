@@ -97,10 +97,11 @@ const StarBackground = () => {
     window.addEventListener("resize", onResize);
 
     let raf = 0;
-    const clock = new THREE.Clock();
+    const timer = new THREE.Timer();
     const animate = () => {
       raf = requestAnimationFrame(animate);
-      const t = clock.getElapsedTime();
+      timer.update();
+      const t = timer.getElapsed();
 
       pointer.x += (target.x - pointer.x) * 0.03;
       pointer.y += (target.y - pointer.y) * 0.03;

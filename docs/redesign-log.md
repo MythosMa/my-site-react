@@ -1,0 +1,100 @@
+# 改造记录（2026-09-29）
+
+分支：`redesign/ai-era-2026`（基于 `develop` 的 `8ac8ef8`）
+配套文档：[design.md](./design.md)（设计理念说明书）
+
+## 提交清单
+
+| Commit | 内容 |
+|---|---|
+| `cd9d0dc` | 依赖全量升级 + three.js + 开发环境 API 接入线上服务器 |
+| `6daa66c` | 全站重设计（布局/Hero/Work/Project/About/Frontend） |
+| （后续） | 移动端导航、THREE.Timer 修复、文档 |
+
+## 1. 依赖升级
+
+| 包 | 旧 → 新 | 破坏性变更处理 |
+|---|---|---|
+| next / eslint-config-next | 16.0.7 → 16.3.6 | 无 |
+| react / react-dom | 19.2.1 → 19.3.0 | pnpm overrides 同步改为 19.3.0 |
+| antd | 6.2.2 → 6.6.5 | 无（并新增 ConfigProvider 暗色主题） |
+| tailwindcss | 3.x → **4.3.3** | `@tailwind` 指令 → `@import "tailwindcss"`；主题迁到 CSS `@theme`；postcss 插件改 `@tailwindcss/postcss`；删除 `tailwind.config.ts` |
+| framer-motion | 11 → 13 | API 兼容，无需改动 |
+| i18next / react-i18next | 23/14 → 26/17 | 无感升级 |
+| react-cookie | 7 → **8** | `useCookies` 必须在 `<CookiesProvider>` 内 → 新增 `src/app/providers/cookiesProvider.tsx`（客户端组件，服务端 layout 不能直接 import react-cookie） |
+| typescript | （被 pnpm 拉到 7.0.2）→ **锁回 5.9.3** | TS7 与 typescript-eslint peer 冲突 |
+| eslint | （被拉到 10）→ **锁回 9.x** | eslint-config-next 尚不支持 10 |
+| axios | 1.13 → 1.20 | 新版 `instance.request<unknown, T>` 类型不兼容 → `request.ts` 改为 cast |
+| sass | → 1.105 | `@import` 弃用 → `styles.scss` 改 `@use` |
+| three | **新增** 0.186 | WebGL 星空背景 |
+
+**移除的依赖**：`mobx`、`mobx-react-lite`（全站无使用）、`@isoterik/react-word-cloud`（词云被技能标签流替代）。
+
+## 2. 结构性改动
+
+### 移除：单卡片 zoom 布局
+- 旧方案：1920×945 设计稿 + `--mainZoom` CSS 变量缩放 + 固定 20:9 卡片 + `overflow-hidden`，无法滚动。
+- 涉及删除：`src/app/[lng]/index.module.scss`、`antdProvider.tsx` 里的 resize/zoom 逻辑、MobX stores（`src/stores/`、`mobxProvider.tsx`）、`src/components/header/tab/`、旧星空 SCSS。
+- 新方案：标准响应式滚动布局，`section-shell` 容器（max-width 1200px）。
+- 兼容处理：`--mainZoom` 变量保留为 `1`（frontend 页 light-button 还在读它），并给 parseFloat 加了 `|| 1` 兜底。
+
+### 新增：设计系统
+- `src/app/globals.css`：`@theme` 色板 tokens（void/surface/ink/cyan/aurora/amber…）+ 公共类 `.text-gradient` / `.glass-panel` / `.section-shell` / `.hairline-bottom`。
+
+### 新增/重写组件
+| 文件 | 说明 |
+|---|---|
+| `src/components/starBackground/index.tsx` | 重写：SCSS box-shadow 星空 → Three.js 三层粒子 + 鼠标/滚动视差。注意用 `THREE.Timer`（`THREE.Clock` 已弃用） |
+| `src/components/header/index.tsx` | 重写：sticky 玻璃导航、`layoutId` 下划线动画、链接带 lng 前缀、md 以下横滚 pill 导航 |
+| `src/components/footer/index.tsx` | 重写：数据驱动的社交链接 + 暗色样式，备案信息保留 |
+| `src/components/counter/index.tsx` | 新增：进入视口播放的数字计数器（Home/About 共用） |
+| `src/app/providers/cookiesProvider.tsx` | 新增：react-cookie v8 所需 |
+| `src/app/providers/antdProvider.tsx` | 重写：去掉 zoom 逻辑，加 antd 暗色主题（主色 #22d3ee） |
+
+### 页面
+| 页面 | 改动 |
+|---|---|
+| `[lng]/layout.tsx` | 滚动叙事结构：固定 WebGL 背景 + sticky header + main + footer |
+| `[lng]/home/page.tsx` | 重写：Hero（渐变大标题/打字机/CTA/滚动引导）+ 数字条 + sub-webs 项目卡。子站链接补全为 `https://www.mythosma.com` 绝对地址（原相对路径在线上会 404） |
+| `[lng]/work/page.tsx` | 重写：技能星图（word-clouds 数据分档展示）+ 粘性章节导航（scroll-spy）+ 章节卡片；"日本/流浪"条目自动识别为 amber 间章主题 |
+| `[lng]/project/page.tsx` | 重写（原为空壳）：分组卡片网格 + 鼠标聚光灯效果；未登记项目自动进"其他"分组 |
+| `[lng]/about/page.tsx` | 重写（原为空壳）：自述 + 数字面板 + 轨迹速览 + 彩蛋事实 + 联系 CTA |
+| `[lng]/frontend/page.tsx` | 样式统一：新页头 + 玻璃卡片容器 + 3/2/1 响应式轮播；三个 demo 本体未动 |
+
+### i18n
+- 新增 namespace：`work.json`、`project.json`、`about.json`（cn/en 各一份）。
+- 重写：`home.json`（cn/en）。
+- `frontend.json` 增加 `eyebrow` key。
+- **所有新文案均为 AI 初稿，需人工核对**（尤其 About 的自述与公司英文名、Project 的项目描述）。
+
+### 环境
+- `.env.development`：`NEXT_PUBLIC_BASE_URL` 指向线上 `https://www.mythosma.com/my-site-server-rust`（本地 Rust 后端不跑也能开发），注释里保留了切回本地的方法。经 `next.config.mjs` 的 `/dev-api` rewrite 生效。
+- `.env.production` 未动。
+
+## 3. 验证情况
+
+- `pnpm build`：通过，15 个静态路由全部生成（cn/en × 5 页 + 根）。
+- 浏览器（无头快照 + console）验证：
+  - Home：hero/打字机/项目卡（sub-webs API 数据）渲染正常，控制台无错误。
+  - Work：6 个章节、间章标记、技能星图（word-clouds API）全部正常。
+  - Project：5 个项目按 3+2 分组渲染正常。
+  - About（en）：文案、时间线、彩蛋、CTA 正常。
+  - Frontend：三个 demo 正常。
+  - `/` → `/cn/home` 307 重定向正常。
+- **未做**：真实浏览器窗口的视觉走查（截图工具不可用）。建议你 `pnpm dev` 后打开 http://localhost:3000/cn/home 亲眼看一遍，重点检查：渐变大字效果、动效节奏是否舒服、移动端（DevTools 手机模拟）布局。
+
+## 4. 已知遗留 / 下一步
+
+1. 视觉走查后可能需要微调（字号、间距、动画时长都在各 page.tsx 顶部常量或 Tailwind 类里，好改）。
+2. About / Project 文案人工核对。
+3. `request.ts` 里的 token/401 登录逻辑对纯展示站点是死代码（无 login 页），建议后续连同 `src/api/auth/` 一起清理——本次未动，避免牵连部署行为。
+4. 上线流程沿用 `.docker/deploy.sh`（未改动）。合并路径建议：`redesign/ai-era-2026` → `develop` 验证 → `master`。
+5. Work 页后端数据里最后一段写的是"2023.08 – 2026.04｜先汇智能"，如果仍在职，记得更新 Rust 后端数据库里的这条记录（前端无需改）。
+
+## 5. 回滚方式
+
+改造全部在 `redesign/ai-era-2026` 分支，`develop` 未动：
+
+```bash
+git checkout develop   # 即回到改造前状态
+```
