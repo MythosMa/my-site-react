@@ -9,6 +9,8 @@ export type SubWebDto = {
   tags?: string[];
   /** "game" | "algorithm" | "other" */
   group?: string;
+  /** 线性图标名，取值见 project 页的 ICONS 表（bolt/sparkles/grid/map/beaker/cube/cpu/transparentCube） */
+  icon?: string;
 };
 
 export const getSubWebApi = async () => {

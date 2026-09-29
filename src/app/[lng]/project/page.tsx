@@ -5,8 +5,13 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   BeakerIcon,
+  BoltIcon,
+  CpuChipIcon,
   CubeIcon,
+  CubeTransparentIcon,
+  MapIcon,
   SparklesIcon,
+  Squares2X2Icon,
 } from "@heroicons/react/24/outline";
 import { useTranslation } from "@/app/i18n/client";
 import { getSubWebApi, SubWebDto } from "@/api/subWeb";
@@ -17,28 +22,46 @@ import styles from "./index.module.scss";
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
 /**
- * 本地兜底元数据：后端 sub-webs 接口补充 description/tags/group 字段后，
+ * 本地兜底元数据：后端 sub-webs 接口补充 description/tags/group/icon 字段后，
  * 服务端数据优先，届时本映射与 locales 里 project.json 的 projects 段可删除
  * （详见 docs/redesign-log.md「服务端接管预留」）。
  */
-const PROJECT_META: Record<string, { group: string }> = {
-  "Run Game": { group: "game" },
-  "Mess Game": { group: "game" },
-  Tetris: { group: "game" },
-  "A Star": { group: "algorithm" },
-  "Game of Life": { group: "algorithm" },
+const PROJECT_META: Record<string, { group: string; icon: string }> = {
+  "Run Game": { group: "game", icon: "bolt" },
+  "Mess Game": { group: "game", icon: "sparkles" },
+  Tetris: { group: "game", icon: "grid" },
+  "A Star": { group: "algorithm", icon: "map" },
+  "Game of Life": { group: "algorithm", icon: "beaker" },
 };
 
-const GROUP_ICONS: Record<string, React.ReactNode> = {
-  game: <SparklesIcon className="h-7 w-7" />,
-  algorithm: <BeakerIcon className="h-7 w-7" />,
-  other: <CubeIcon className="h-7 w-7" />,
+const ICONS = {
+  bolt: BoltIcon,
+  sparkles: SparklesIcon,
+  grid: Squares2X2Icon,
+  map: MapIcon,
+  beaker: BeakerIcon,
+  cube: CubeIcon,
+  cpu: CpuChipIcon,
+  transparentCube: CubeTransparentIcon,
+} as const;
+
+/** 后端新增项目时的兜底图标：按分组给一个，避免所有卡片长一样 */
+const GROUP_ICONS: Record<string, keyof typeof ICONS> = {
+  game: "cube",
+  algorithm: "cpu",
+  other: "transparentCube",
 };
 
 const GROUP_ORDER = ["game", "algorithm", "other"] as const;
 
 const resolveGroup = (item: SubWebDto) =>
   item.group ?? PROJECT_META[item.name]?.group ?? "other";
+
+const resolveIcon = (item: SubWebDto) => {
+  const key =
+    item.icon ?? PROJECT_META[item.name]?.icon ?? GROUP_ICONS[resolveGroup(item)];
+  return ICONS[key as keyof typeof ICONS] ?? CubeIcon;
+};
 
 const toAbsolute = (url: string) => {
   if (/^https?:\/\//.test(url)) return url;
@@ -89,7 +112,7 @@ const Project = ({ params }: { params: Params }) => {
   }, [fetchData]);
 
   const renderCard = (item: SubWebDto, index: number) => {
-    const group = resolveGroup(item);
+    const Icon = resolveIcon(item);
     // 服务端字段优先，缺省回落到本地 i18n 文案
     const description =
       item.description ?? t(`projects.${item.name}.description`);
@@ -117,7 +140,7 @@ const Project = ({ params }: { params: Params }) => {
           <SpotlightCard className="glass-panel group flex h-full flex-col rounded-2xl p-7 transition-all duration-300 hover:-translate-y-1.5">
             <div className="flex items-start justify-between">
               <span className="text-ink-faint transition-colors duration-300 group-hover:text-accent">
-                {GROUP_ICONS[group] ?? GROUP_ICONS.other}
+                <Icon className="h-7 w-7" />
               </span>
               <span className="font-mono text-[11px] text-ink-faint transition-colors group-hover:text-accent">
                 {String(index + 1).padStart(2, "0")}

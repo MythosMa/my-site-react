@@ -3,6 +3,12 @@
 import { use } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import {
+  AcademicCapIcon,
+  GlobeAsiaAustraliaIcon,
+  PuzzlePieceIcon,
+  ServerStackIcon,
+} from "@heroicons/react/24/outline";
 import { useTranslation } from "@/app/i18n/client";
 import { Params } from "@/types/common";
 import { Counter } from "@/components/counter";
@@ -13,6 +19,14 @@ const FACTS_COUNT = 4;
 const PARAGRAPH_COUNT = 3;
 const TIMELINE_COUNT = 5;
 
+/** 与 locales 里 facts.1~4 一一对应：日本 / 讲师 / Rust 后端 / 游戏 */
+const FACT_ICONS = [
+  GlobeAsiaAustraliaIcon,
+  AcademicCapIcon,
+  ServerStackIcon,
+  PuzzlePieceIcon,
+];
+
 const About = ({ params }: { params: Params }) => {
   const { lng } = use(params);
   const { t } = useTranslation(lng, "about");
@@ -21,7 +35,7 @@ const About = ({ params }: { params: Params }) => {
     t(`intro.${i + 1}`)
   );
   const facts = Array.from({ length: FACTS_COUNT }, (_, i) => ({
-    emoji: t(`facts.${i + 1}.emoji`),
+    Icon: FACT_ICONS[i],
     title: t(`facts.${i + 1}.title`),
     description: t(`facts.${i + 1}.description`),
   }));
@@ -133,7 +147,7 @@ const About = ({ params }: { params: Params }) => {
           {t("factsTitle")}
         </h2>
         <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
-          {facts.map((fact, index) => (
+          {facts.map(({ Icon, title, description }, index) => (
             <motion.div
               key={index}
               initial={{ opacity: 0, y: 24 }}
@@ -142,12 +156,14 @@ const About = ({ params }: { params: Params }) => {
               transition={{ duration: 0.55, delay: index * 0.08, ease: easeOut }}
               className="glass-panel group rounded-2xl p-7 transition-all duration-300 hover:-translate-y-1 hover:border-sand/40"
             >
-              <span className="text-[32px]">{fact.emoji}</span>
-              <h3 className="mt-4 text-[17px] font-bold text-ink transition-colors group-hover:text-sand">
-                {fact.title}
+              <span className="block text-sand/70 transition-colors duration-300 group-hover:text-sand">
+                <Icon className="h-7 w-7" />
+              </span>
+              <h3 className="mt-5 text-[17px] font-bold text-ink transition-colors group-hover:text-sand">
+                {title}
               </h3>
               <p className="mt-2 text-[13px] leading-6 text-ink-dim">
-                {fact.description}
+                {description}
               </p>
             </motion.div>
           ))}

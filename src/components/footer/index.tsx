@@ -58,9 +58,9 @@ const SOCIAL_LINKS = [
 
 const Footer = () => {
   return (
-    <footer className="mt-24 border-t border-hairline/60">
-      <div className="section-shell flex flex-col gap-6 py-10 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center">
+    <footer className="mt-10 border-t border-hairline/60 md:mt-16">
+      <div className="section-shell flex flex-col gap-8 py-12 md:flex-row md:items-center md:justify-between md:py-14">
+        <div className="flex flex-col gap-5 md:flex-row md:items-center md:gap-8">
           {SOCIAL_LINKS.map((link) => (
             <Link
               key={link.label}
@@ -76,7 +76,7 @@ const Footer = () => {
           ))}
         </div>
 
-        <div className="flex flex-col gap-2 text-[12px] text-ink-faint md:flex-row md:items-center md:gap-6">
+        <div className="flex flex-col gap-3 text-[12px] text-ink-faint md:flex-row md:items-center md:gap-8">
           <Link
             className="transition-colors hover:text-ink-dim"
             href="https://beian.miit.gov.cn"

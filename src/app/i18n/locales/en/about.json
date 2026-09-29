@@ -24,22 +24,18 @@
   "factsTitle": "Fun Facts",
   "facts": {
     "1": {
-      "emoji": "🗾",
       "title": "Spent a year wandering Japan",
       "description": "In 2016 I hit pause on my career and spent a year experiencing life in Japan. It taught me to solve problems fast in unfamiliar environments."
     },
     "2": {
-      "emoji": "🎓",
       "title": "Taught game development",
       "description": "Designed and taught C++ / Cocos2d-x courses, guiding students from zero to a complete game demo. Explaining it clearly is how you know you truly get it."
     },
     "3": {
-      "emoji": "🦀",
       "title": "This site's backend is my Rust code",
       "description": "A frontend engineer's frontier exploration: API, database and deployment, end to end. The work history and project data on this site come from that Rust service."
     },
     "4": {
-      "emoji": "🕹️",
       "title": "Games were my first craft",
       "description": "From a standalone mobile RPG to a camera-based English game for kids, game dev taught me performance, interaction feedback and what 'fun' means."
     }

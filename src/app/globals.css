@@ -31,74 +31,96 @@
   );
 }
 
-:root {
-  --foreground-rgb: 230, 233, 238;
-  --background-start-rgb: 5, 7, 10;
-  --background-end-rgb: 8, 11, 17;
+@layer base {
+  :root {
+    --foreground-rgb: 230, 233, 238;
+    --background-start-rgb: 5, 7, 10;
+    --background-end-rgb: 8, 11, 17;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    color: rgb(var(--foreground-rgb));
+    background: rgb(var(--background-start-rgb));
+    --mainDisplay: none;
+    --mainRotate: 0deg;
+    --mainZoom: 1;
+  }
+
+  * {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  *::-webkit-scrollbar {
+    display: none;
+  }
 }
 
-html {
-  scroll-behavior: smooth;
-}
+/* 自定义公共类统一放进 components 层：
+   否则无层级的样式会盖掉所有 Tailwind 工具类（py-20 / hover:border-accent 之类会失效） */
+@layer components {
+  /* 渐变大字：白 → 灰 teal，同色相微渐变，克制不彩虹 */
+  .text-gradient {
+    background: linear-gradient(
+      100deg,
+      #eef1f4 20%,
+      #a9c6c0 60%,
+      #6fa8a0 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: rgb(var(--background-start-rgb));
-  --mainDisplay: none;
-  --mainRotate: 0deg;
-  --mainZoom: 1;
-}
+  /* 玻璃拟态面板 */
+  .glass-panel {
+    background: rgba(12, 16, 23, 0.55);
+    border: 1px solid var(--color-hairline);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
 
-/* 渐变大字：白 → 灰 teal，同色相微渐变，克制不彩虹 */
-.text-gradient {
-  background: linear-gradient(100deg, #eef1f4 20%, #a9c6c0 60%, #6fa8a0 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+  /* 顶部细线：header 等悬浮元素用 */
+  .hairline-bottom {
+    position: relative;
+  }
+  .hairline-bottom::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(154, 164, 178, 0.3) 50%,
+      transparent 100%
+    );
+  }
 
-/* 玻璃拟态面板 */
-.glass-panel {
-  background: rgba(12, 16, 23, 0.55);
-  border: 1px solid var(--color-hairline);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-}
-
-/* 顶部细线：header 等悬浮元素用 */
-.hairline-bottom {
-  position: relative;
-}
-.hairline-bottom::after {
-  content: "";
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent 0%,
-    rgba(154, 164, 178, 0.3) 50%,
-    transparent 100%
-  );
-}
-
-/* 区块容器：统一各 section 的宽度与留白节奏 */
-.section-shell {
-  width: 100%;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 0 16px;
-}
-
-@media (min-width: 768px) {
+  /* 区块容器：统一各 section 的宽度与留白节奏。
+     只写 padding-inline，纵向留白交给各页的 py-* / pb-* 工具类 */
   .section-shell {
-    padding: 0 24px;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding-inline: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .section-shell {
+      padding-inline: 24px;
+    }
   }
 }
 
 /* react-slick 覆写：让 slide 撑满外层容器高度，箭头跟随主色。
+   这里刻意不进 layer——slick 自己的 CSS 是无层级的，进 layer 就会被它盖掉。
    用 .frontend-slider 提升一级特异性，避免依赖样式表加载顺序 */
 .frontend-slider .slick-list,
 .frontend-slider .slick-track,
@@ -129,13 +151,4 @@ body {
 
 @utility text-balance {
   text-wrap: balance;
-}
-
-* {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-*::-webkit-scrollbar {
-  display: none;
 }

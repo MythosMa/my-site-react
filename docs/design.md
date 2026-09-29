@@ -47,12 +47,29 @@
 2. **渐变细线**：页头 eyebrow 前的 `——→` 短线、卡片顶部的渐变条。
 3. **编号**：`01 / 02 / 03` 等宽数字出现在章节卡片、项目卡片上，强化"章节感"。
 
+### 2.4 图标：只用 heroicons 线性图标，不用 emoji
+
+> v3 修订（2026-09-29）：应用户反馈，emoji 全部清除（项目卡按分组用同一图标也改成每个项目一个），全站图标统一为 `@heroicons/react/24/outline`。
+
+理由：emoji 在不同系统上字形差异极大、色彩饱和度高，会破坏单色系配色，也显得不像工程师的作品。线性图标是单色描边，可以直接吃 `text-ink-faint` / `text-accent` / `text-sand` 这些语义色，hover 变色也自然。
+
+- 尺寸统一 `h-7 w-7`（28px），卡片内左上角，默认 `ink-faint`，hover 变强调色。
+- **Project 页**：每个项目一个专属图标（`PROJECT_META` 里的 `icon` 字段 → `ICONS` 表）。后端未登记的新项目按分组兜底（game=Cube、algorithm=CpuChip、other=CubeTransparent），保证不会所有卡片长一样。
+- **About 页彩蛋**：日本=GlobeAsiaAustralia、讲师=AcademicCap、Rust 后端=ServerStack、游戏=PuzzlePiece，配色用 `sand`（该区块的暖色例外）。
+- 图标属于**表现层**，不进 i18n 文案；`locales/*/about.json` 里原来的 `facts.N.emoji` 已删除。
+
+### 2.5 一条容易踩的 CSS 规则
+
+`globals.css` 里的自定义公共类（`.glass-panel` / `.section-shell` / `.text-gradient` / `.hairline-bottom`）**必须写在 `@layer components` 里**。
+
+无层级的普通 CSS 优先级高于任何 `@layer`，一旦漏了 layer，Tailwind 工具类会被静默盖掉——`py-20`、`pb-16`、`hover:border-accent/50`、header 的 `border-x-0` 全都写了却不生效，页面看起来"间距莫名其妙很挤"。唯一例外是 `.frontend-slider .slick-*`：它要盖的是 slick-carousel 自己的无层级 CSS，所以必须留在 layer 外面。
+
 ## 3. 动效原则
 
 - 统一缓动：`[0.22, 1, 0.36, 1]`（easeOutQuint 风格），全站所有 framer-motion 动画共用，保证"手感一致"。
 - 入场动效只做一次：`whileInView` + `viewport={{ once: true }}`，滚动到视口时淡入上移，避免反复闪动。
 - 交错（stagger）：列表项按 `index * 0.06~0.08s` 延迟入场。
-- 悬停反馈：卡片 `-translate-y` + 边框变青色 + 青色辉光阴影；导航项用 `layoutId` 共享元素动画移动下划线。
+- 悬停反馈：卡片 `-translate-y` + 边框变 accent + accent 辉光阴影；导航项用 `layoutId` 共享元素动画移动下划线。
 - 持续动效只有三处，都有意义：
   - WebGL 星空（背景，鼠标视差 + 滚动视差）
   - Hero 打字机（身份轮播）
@@ -71,19 +88,19 @@
 - **人生间章**：检测到"日本/流浪"关键词的条目自动切换为 sand 暖色主题卡片，导航里也标注 `✦ 人生间章`。
 
 ### Project（`/[lng]/project`）
-- 按领域分组：小游戏 / 算法可视化 / 其他。**图标使用 heroicons 线性图标**（按分组统一：SparklesIcon=游戏、BeakerIcon=算法、CubeIcon=其他），不使用 emoji。
-- **服务端接管预留**：`SubWebDto` 已扩展可选字段 `description` / `tags` / `group`。后端 `sub-webs` 接口返回这些字段后前端自动优先使用；届时可删除 `PROJECT_META` 映射与 `locales/*/project.json` 里的 `projects` 段（当前本地文案是 AI 初稿，仅作兜底）。
+- 按领域分组：小游戏 / 算法可视化 / 其他。图标策略见 §2.4（每个项目一个专属线性图标）。
+- **服务端接管预留**：`SubWebDto` 已扩展可选字段 `description` / `tags` / `group` / `icon`。后端 `sub-webs` 接口返回这些字段后前端自动优先使用；届时可删除 `PROJECT_META` 映射与 `locales/*/project.json` 里的 `projects` 段（当前本地文案是 AI 初稿，仅作兜底）。`icon` 传字符串图标名，可选值见 project 页的 `ICONS` 表。
 - 卡片：线性图标 + 编号 + 标题 + 一句话介绍 + 技术标签 + 鼠标跟随聚光灯（`SpotlightCard`，radial-gradient 跟随 `--mx/--my`）。
 
 ### About（`/[lng]/about`）
 - 三段自述（`//` 注释符号开头，工程师梗）+ 数字面板。
 - 轨迹速览：5 行极简时间线，链接到 Work 页读全文。
-- 彩蛋事实：4 张卡（日本流浪 / 讲师 / Rust 后端 / 游戏手艺），amber-magenta 渐变条区别于其他区块。
+- 彩蛋事实：4 张卡（日本流浪 / 讲师 / Rust 后端 / 游戏手艺），用 sand 暖色作区块标记与图标色，区别于其他区块。
 - 联系 CTA：底部发光面板，GitHub + 邮件。
 - **所有文案都是我基于你的经历写的初稿，在 `locales/*/about.json`，请逐句核对**，特别是公司英文名（Huayi Tianxin / Anren Mindz / Xianhui Intelligence 是音译，可改）。
 
 ### Frontend（`/[lng]/frontend`）
-- 保留原有三个挑战 demo，仅统一页头样式和卡片容器（玻璃面板 + 青色辉光 hover），轮播改为 3/2/1 列响应式。
+- 保留原有三个挑战 demo，仅统一页头样式和卡片容器（玻璃面板 + accent 辉光 hover），轮播改为 3/2/1 列响应式。
 
 ## 5. 背景：WebGL 星空
 

@@ -135,3 +135,14 @@ git checkout develop   # 即回到改造前状态
 处理：删掉 `responsive`，改用 `useSyncExternalStore` 订阅 resize 自己算（`<768 → 1`、`<1280 → 2`、否则 3），`getServerSnapshot` 返回 3 以保证 SSR/水合一致。同时把 slick 默认挂在容器外侧的箭头（`left/right: -25px`）收进容器内，消除移动端 9px 横向溢出。
 
 复测 591px：单张全宽 559px、箭头可点且切到下一张、`scrollWidth === innerWidth`、控制台无报错。
+
+## 8. v4 修订（2026-09-29，第二轮走查反馈）
+
+用户反馈：footer 间距偏紧、项目图标不该按分组重复、About 彩蛋还在用 emoji。
+
+1. **根因不只是 footer**：`globals.css` 里的自定义类没写进 `@layer`，无层级 CSS 优先级高于所有 layer，导致 Tailwind 工具类被静默盖掉——footer 的 `py-10`、各页的 `pb-16`、home 的 `py-20`、header 的 `border-x-0 border-t-0`、卡片的 `hover:border-accent/50` 写了但全都没生效。处理：`html/body/:root/滚动条` 归入 `@layer base`，`.text-gradient` / `.glass-panel` / `.hairline-bottom` / `.section-shell` 归入 `@layer components`；`.section-shell` 的 `padding: 0 16px` 改成 `padding-inline`，纵向留白完全交给工具类。`.frontend-slider .slick-*` 刻意留在 layer 外（它要盖的是 slick-carousel 的无层级 CSS）。
+2. **footer 间距**：`py-12 md:py-14`（原 `py-10` 且不生效）、社交链接 `gap-5 md:gap-8`、备案行 `gap-3 md:gap-8`、上边距 `mt-10 md:mt-16`。移动端实测内边距 48px、footer 高 273px。
+3. **项目图标去重**：由"按分组一个图标"改为"每个项目一个专属图标"——Run Game=Bolt、Mess Game=Sparkles、Tetris=Squares2X2、A Star=Map、Game of Life=Beaker；后端将来新增的项目按分组兜底（game=Cube、algorithm=CpuChip、other=CubeTransparent）。图标改为字符串名 → `ICONS` 表查组件，因此 `SubWebDto` 再预留一个 `icon?: string` 字段，服务端可直接指定。
+4. **About 彩蛋去 emoji**：4 张卡改用 heroicons 线性图标（GlobeAsiaAustralia / AcademicCap / ServerStack / PuzzlePiece），统一 `h-7 w-7`，颜色用该区块的 sand（默认 70% 透明度，hover 满色）。`locales/{cn,en}/about.json` 里的 `facts.N.emoji` 字段已删除——图标属于表现层，不进文案。
+
+验证：`eslint src` 0 问题、`tsc --noEmit` 通过、`pnpm build` 全绿；591px 下逐页复测 home/work/project/about/frontend，`scrollWidth === innerWidth`（frontend 页 track 溢出被 `.slick-list` 的 overflow 裁掉，不产生页面滚动），header 滚动后只剩底边框，5 个项目图标 path 各不相同，About 页全文无 emoji，控制台无报错。
