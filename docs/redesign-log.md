@@ -146,3 +146,14 @@ git checkout develop   # 即回到改造前状态
 4. **About 彩蛋去 emoji**：4 张卡改用 heroicons 线性图标（GlobeAsiaAustralia / AcademicCap / ServerStack / PuzzlePiece），统一 `h-7 w-7`，颜色用该区块的 sand（默认 70% 透明度，hover 满色）。`locales/{cn,en}/about.json` 里的 `facts.N.emoji` 字段已删除——图标属于表现层，不进文案。
 
 验证：`eslint src` 0 问题、`tsc --noEmit` 通过、`pnpm build` 全绿；591px 下逐页复测 home/work/project/about/frontend，`scrollWidth === innerWidth`（frontend 页 track 溢出被 `.slick-list` 的 overflow 裁掉，不产生页面滚动），header 滚动后只剩底边框，5 个项目图标 path 各不相同，About 页全文无 emoji，控制台无报错。
+
+## 9. v5 修订（2026-09-29，第三轮走查反馈）
+
+用户反馈：Work 页每个章节的"年份标签"与下方标题贴得太近，间距要放大。
+
+1. **`mt-5 → mt-8` 改了没用，实测间距是 0px**。原因是 Work 页正文用 `github-markdown-css` 渲染，它也是无层级样式：`.markdown-body { margin: 0 }` 盖掉了 Tailwind 的 `mt-8`，`.markdown-body > :first-child { margin-top: 0 !important }` 又把首个 `h2` 的上边距清零。同理容器上原本写的 `leading-7` 也是死的，实际行高一直是 github 的 `1.5`（14px 字号 → 21px）。
+2. **修法**：把间距从 markdown 容器挪到 pill 那一行——`<div className="mb-8 flex flex-wrap items-center gap-3">`；markdown 容器只保留 `markdown-body work-markdown`，删掉无效的 `mt-5 text-[14px] leading-7`。行高与字号写进 `src/assets/markdown.scss` 的 `.work-markdown.markdown-body`（双类名提权，同层级才能盖住 github 的规则），补上 `line-height: 1.75`，把 §2.2 承诺的正文行高真正落地。
+3. **实测**：pill 行底边 → 正文顶边 32px，正文 computed `line-height: 24.5px`（14px × 1.75），控制台无报错。
+4. 该踩坑规则已写入 `docs/design.md` §2.5（无层级 CSS 的两个来源：自己的 `globals.css` 与第三方 `github-markdown-css`）。
+
+验证：`eslint src` 0 问题、`tsc --noEmit` 通过、`pnpm build` 15 条路由全绿。

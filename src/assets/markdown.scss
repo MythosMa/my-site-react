@@ -8,6 +8,9 @@
     background: transparent;
     color: #c3cddb;
     font-size: 14px;
+    /* github-markdown-css 是无层级样式，Tailwind 的 leading-* 在这里会被它的
+       .markdown-body{line-height:1.5} 盖掉，所以行高只能在同层级用双类名提权写死 */
+    line-height: 1.75;
 
     h2 {
         color: #e8ecf4;

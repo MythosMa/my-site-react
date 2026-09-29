@@ -64,6 +64,13 @@
 
 无层级的普通 CSS 优先级高于任何 `@layer`，一旦漏了 layer，Tailwind 工具类会被静默盖掉——`py-20`、`pb-16`、`hover:border-accent/50`、header 的 `border-x-0` 全都写了却不生效，页面看起来"间距莫名其妙很挤"。唯一例外是 `.frontend-slider .slick-*`：它要盖的是 slick-carousel 自己的无层级 CSS，所以必须留在 layer 外面。
 
+同一个坑还有第二个来源：`github-markdown-css`（Work 页渲染简历正文用）。它也是无层级的，所以挂在 `.markdown-body` 上的 Tailwind 工具类**全部失效**——`mt-8` 被它的 `margin: 0` 盖掉，`leading-7` 被 `line-height: 1.5` 盖掉，`> :first-child { margin-top: 0 !important }` 还会把首个标题的上边距清零。
+
+因此 Work 页的两条约定：
+
+- 年份标签与正文的间距挂在 **pill 那一行的 `mb-*`** 上，不要试图给 markdown 容器加 `mt-*`。
+- markdown 内部的字号、行高、标题样式只写在 `src/assets/markdown.scss` 的 `.work-markdown.markdown-body` 里（双类名提权 + 同层级），例如正文 `font-size: 14px / line-height: 1.75`。
+
 ## 3. 动效原则
 
 - 统一缓动：`[0.22, 1, 0.36, 1]`（easeOutQuint 风格），全站所有 framer-motion 动画共用，保证"手感一致"。

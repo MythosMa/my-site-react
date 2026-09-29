@@ -223,7 +223,9 @@ const Work = ({ params }: { params: Params }) => {
                     {String(index + 1).padStart(2, "0")}
                   </span>
 
-                  <div className="flex flex-wrap items-center gap-3">
+                  {/* 间距挂在 pill 行上：github-markdown-css 的 .markdown-body{margin:0}
+                      是无层级的，会盖掉 markdown 容器自身的 mt-* 工具类 */}
+                  <div className="mb-8 flex flex-wrap items-center gap-3">
                     <span
                       className={[
                         "rounded-full px-3 py-1 font-mono text-[12px] tracking-wider",
@@ -241,7 +243,7 @@ const Work = ({ params }: { params: Params }) => {
                     )}
                   </div>
 
-                  <div className="markdown-body work-markdown mt-5 text-[14px] leading-7">
+                  <div className="markdown-body work-markdown">
                     <Markdown rehypePlugins={[remarkGfm]}>
                       {item.description}
                     </Markdown>
