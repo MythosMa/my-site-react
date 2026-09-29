@@ -10,14 +10,32 @@ import styles from "./page.module.scss";
 
 import SlickItem from "./components/slick-item";
 import TiwtterHeart from "./twitter-heart";
-import React, { use } from "react";
+import React, { use, useSyncExternalStore } from "react";
 import LightButton from "./light-button";
 import SquareLoading from "./square-loading";
 import { Params } from "@/types/common";
 
+const subscribeResize = (onChange: () => void) => {
+  window.addEventListener("resize", onChange);
+  return () => window.removeEventListener("resize", onChange);
+};
+
+const getSlidesToShow = () => {
+  if (window.innerWidth < 768) return 1;
+  if (window.innerWidth < 1280) return 2;
+  return 3;
+};
+
+const getServerSlidesToShow = () => 3;
+
+/** react-slick 的 responsive 只在 resize 跨断点时生效，首屏不会应用，所以自己算 */
+const useSlidesToShow = () =>
+  useSyncExternalStore(subscribeResize, getSlidesToShow, getServerSlidesToShow);
+
 const Frontend = ({ params }: { params: Params }) => {
   const { lng } = use(params);
   const { t } = useTranslation(lng, "frontend");
+  const slidesToShow = useSlidesToShow();
 
   const Items: {
     component: React.ReactNode;
@@ -112,27 +130,7 @@ const Frontend = ({ params }: { params: Params }) => {
           className="h-full"
           infinite={false}
           autoplay={false}
-          responsive={[
-            {
-              breakpoint: 1920,
-              settings: {
-                slidesToShow: 3,
-              },
-            },
-            {
-              breakpoint: 1280,
-              settings: {
-                slidesToShow: 2,
-              },
-            },
-            {
-              breakpoint: 768,
-              settings: {
-                slidesToShow: 1,
-              },
-            },
-          ]}
-          slidesToShow={3}
+          slidesToShow={slidesToShow}
           slidesToScroll={1}
         >
           {Items.map((item, index) => {

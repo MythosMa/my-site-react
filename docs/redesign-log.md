@@ -127,3 +127,11 @@ git checkout develop   # 即回到改造前状态
 | `components/footer` | 备案图标 36×40 被写成 14×14，Next Image 警告 | 按原比例 13×14，并显式给 `style` |
 
 验证：`pnpm lint` 0 问题、`tsc --noEmit` 通过、`pnpm build` 15 路由全绿；浏览器实测 frontend 页控制台干净（hydration 报错与图片警告消失）、轮播高度 440 正常、twitter-heart 点击后动画链照常推进到 `heart-is-click`、中英文切换 `/cn/frontend` → `/en/frontend` 且 cookie 同步。
+
+### 7.1 追加：轮播的响应式其实是失效的
+
+排查移动端布局时发现 react-slick 的 `responsive` 属性形同虚设——`slider.js` 的 `media()` 只注册 matchMedia 监听、**不在挂载时执行一次**，所以首屏永远用默认 `slidesToShow`，只有窗口 resize 跨越断点后才会纠正。手机上打开就是 3 列挤在 375px 里。
+
+处理：删掉 `responsive`，改用 `useSyncExternalStore` 订阅 resize 自己算（`<768 → 1`、`<1280 → 2`、否则 3），`getServerSnapshot` 返回 3 以保证 SSR/水合一致。同时把 slick 默认挂在容器外侧的箭头（`left/right: -25px`）收进容器内，消除移动端 9px 横向溢出。
+
+复测 591px：单张全宽 559px、箭头可点且切到下一张、`scrollWidth === innerWidth`、控制台无报错。

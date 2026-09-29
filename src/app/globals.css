@@ -112,6 +112,21 @@ body {
   color: var(--color-accent);
 }
 
+/* slick 默认把箭头挂在容器外侧（left/right: -25px），会造成移动端横向溢出 */
+.frontend-slider .slick-prev {
+  left: 10px;
+  z-index: 2;
+}
+
+.frontend-slider .slick-next {
+  right: 10px;
+  z-index: 2;
+}
+
+.frontend-slider .slick-disabled {
+  opacity: 0.25;
+}
+
 @utility text-balance {
   text-wrap: balance;
 }
