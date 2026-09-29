@@ -1,0 +1,31 @@
+{
+  "eyebrow": "SIDE PROJECTS",
+  "title": "小项目",
+  "subtitle": "工作之余的试验场：小游戏与算法可视化。它们不大，但每一个都从零写到能玩。点击卡片即可打开体验。",
+  "groupGame": "小游戏",
+  "groupAlgorithm": "算法可视化",
+  "groupOther": "其他",
+  "playNow": "立即体验",
+  "projects": {
+    "Run Game": {
+      "description": "基于 Canvas 的跑酷小游戏，手写的游戏循环、碰撞检测与难度曲线。",
+      "tags": ["Canvas", "游戏循环", "碰撞检测"]
+    },
+    "Mess Game": {
+      "description": "一个刻意「搞砸」的整活小游戏，探索随机性与失控感带来的乐趣。",
+      "tags": ["Canvas", "创意实验"]
+    },
+    "Tetris": {
+      "description": "经典俄罗斯方块，Vue + Fabric.js 实现，包含完整的消行、计分与难度系统。",
+      "tags": ["Vue", "Fabric.js", "经典复刻"]
+    },
+    "A Star": {
+      "description": "A* 寻路算法可视化，栅格地图上实时展示开放列表与最优路径的搜索过程。",
+      "tags": ["A*", "算法", "可视化"]
+    },
+    "Game of Life": {
+      "description": "康威生命游戏，细胞自动机的经典演示，支持自定义初始图案与速度控制。",
+      "tags": ["细胞自动机", "算法", "可视化"]
+    }
+  }
+}

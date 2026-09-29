@@ -1,0 +1,52 @@
+{
+  "eyebrow": "ABOUT ME",
+  "title": "About Me",
+  "intro": {
+    "1": "Hi, I'm Mythos Ma, a frontend / full-stack engineer with 13 years of experience. My career started not with web pages but with games — I learned rendering, animation and game UI systems in the world of Cocos2d-x and C++, which left me with a lifelong obsession for interfaces that move.",
+    "2": "Since then I've been a game-dev instructor, turning real project experience into courses; built education products, international brand sites (DFS, Hennessy) and smart-warehouse admin systems. From consumer to enterprise, from pixels to data — what I love is turning complex things into something usable and beautiful.",
+    "3": "Outside work I build small games, explore algorithm visualization, and wrote the Rust backend for this very website — yes, the data you see here comes from it."
+  },
+  "stats": {
+    "years": "Years of Engineering",
+    "projects": "Shipped Projects",
+    "languages": "Programming Languages",
+    "blogs": "Tech Blogs"
+  },
+  "timelineTitle": "Career at a Glance",
+  "timelineMore": "Read the full story",
+  "timeline": {
+    "1": { "period": "2011 — 2014", "role": "Game Client Developer · Huayi Tianxin (Beijing)" },
+    "2": { "period": "2014 — 2015", "role": "Game Dev Instructor & Lead Programmer · Jade Education / Tianyu Xingbang" },
+    "3": { "period": "2017 — 2021", "role": "Game & Frontend Developer · Anren Mindz (EdTech)" },
+    "4": { "period": "2021 — 2023", "role": "Frontend Developer · Mobile Now (International Brands)" },
+    "5": { "period": "2023 — Now", "role": "Frontend Developer · Xianhui Intelligence (Smart Warehousing)" }
+  },
+  "factsTitle": "Fun Facts",
+  "facts": {
+    "1": {
+      "emoji": "🗾",
+      "title": "Spent a year wandering Japan",
+      "description": "In 2016 I hit pause on my career and spent a year experiencing life in Japan. It taught me to solve problems fast in unfamiliar environments."
+    },
+    "2": {
+      "emoji": "🎓",
+      "title": "Taught game development",
+      "description": "Designed and taught C++ / Cocos2d-x courses, guiding students from zero to a complete game demo. Explaining it clearly is how you know you truly get it."
+    },
+    "3": {
+      "emoji": "🦀",
+      "title": "This site's backend is my Rust code",
+      "description": "A frontend engineer's frontier exploration: API, database and deployment, end to end. The work history and project data on this site come from that Rust service."
+    },
+    "4": {
+      "emoji": "🕹️",
+      "title": "Games were my first craft",
+      "description": "From a standalone mobile RPG to a camera-based English game for kids, game dev taught me performance, interaction feedback and what 'fun' means."
+    }
+  },
+  "contact": {
+    "title": "Let's build something interesting?",
+    "subtitle": "Job opportunities, tech exchange or game collaborations — all welcome.",
+    "email": "Send me an email"
+  }
+}

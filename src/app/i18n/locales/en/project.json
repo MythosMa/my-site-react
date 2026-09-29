@@ -1,0 +1,31 @@
+{
+  "eyebrow": "SIDE PROJECTS",
+  "title": "Projects",
+  "subtitle": "A playground after work: small games and algorithm visualizations. None of them is big, but every one was built from scratch to a playable state. Click a card to try it.",
+  "groupGame": "Mini Games",
+  "groupAlgorithm": "Algorithm Visualizations",
+  "groupOther": "Others",
+  "playNow": "Play now",
+  "projects": {
+    "Run Game": {
+      "description": "A canvas-based runner game with a hand-written game loop, collision detection and difficulty curve.",
+      "tags": ["Canvas", "Game Loop", "Collision"]
+    },
+    "Mess Game": {
+      "description": "An intentionally 'broken' experimental game exploring randomness and the joy of losing control.",
+      "tags": ["Canvas", "Experiment"]
+    },
+    "Tetris": {
+      "description": "Classic Tetris built with Vue + Fabric.js, with full line-clearing, scoring and difficulty systems.",
+      "tags": ["Vue", "Fabric.js", "Classic"]
+    },
+    "A Star": {
+      "description": "A* pathfinding visualization — watch the open list expand and the optimal path emerge on a grid.",
+      "tags": ["A*", "Algorithm", "Visualization"]
+    },
+    "Game of Life": {
+      "description": "Conway's Game of Life, the classic cellular automaton demo with custom patterns and speed control.",
+      "tags": ["Cellular Automaton", "Algorithm"]
+    }
+  }
+}

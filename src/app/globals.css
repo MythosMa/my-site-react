@@ -1,31 +1,99 @@
 @import "tailwindcss";
 
+/* ============================================================
+   设计系统 tokens —— "深空叙事 Deep Space Narrative"
+   详见 docs/design.md
+   ============================================================ */
 @theme {
+  --color-void: #04060f;
+  --color-abyss: #070b16;
+  --color-surface: #0b1120;
+  --color-surface-2: #101828;
+  --color-hairline: #1c2537;
+  --color-ink: #e8ecf4;
+  --color-ink-dim: #94a3b8;
+  --color-ink-faint: #5b6b85;
+  --color-cyan: #22d3ee;
+  --color-aurora: #818cf8;
+  --color-magenta: #e879f9;
+  --color-amber: #fbbf24;
+
+  --font-display: var(--font-next), "PingFang SC", "Microsoft YaHei",
+    system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+
   --background-image-gradient-radial: radial-gradient(var(--tw-gradient-stops));
-  --background-image-gradient-conic: conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops));
+  --background-image-gradient-conic: conic-gradient(
+    from 180deg at 50% 50%,
+    var(--tw-gradient-stops)
+  );
 }
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --foreground-rgb: 232, 236, 244;
+  --background-start-rgb: 4, 6, 15;
+  --background-end-rgb: 7, 11, 22;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: linear-gradient(to top,
-      transparent,
-      rgb(var(--background-end-rgb))) rgb(var(--background-start-rgb));
+  background: rgb(var(--background-start-rgb));
   --mainDisplay: none;
   --mainRotate: 0deg;
+  --mainZoom: 1;
+}
+
+/* 渐变大字：用于 hero 标题、章节数字等 */
+.text-gradient {
+  background: linear-gradient(
+    100deg,
+    #e8ecf4 10%,
+    #22d3ee 45%,
+    #818cf8 70%,
+    #e879f9 95%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* 玻璃拟态面板 */
+.glass-panel {
+  background: rgba(11, 17, 32, 0.55);
+  border: 1px solid var(--color-hairline);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* 顶部细线：header 等悬浮元素用 */
+.hairline-bottom {
+  position: relative;
+}
+.hairline-bottom::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(148, 163, 184, 0.35) 50%,
+    transparent 100%
+  );
+}
+
+/* 区块容器：统一各 section 的宽度与留白节奏 */
+.section-shell {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
 }
 
 @utility text-balance {

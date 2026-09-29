@@ -2,3 +2,66 @@
     --bgColor-default: unset !important;
     --fgColor-default: white !important;
 }
+
+/* Work 页章节卡片内的 Markdown 暗色主题适配 */
+.work-markdown.markdown-body {
+    background: transparent;
+    color: #c3cddb;
+    font-size: 14px;
+
+    h2 {
+        color: #e8ecf4;
+        font-size: 22px;
+        border-bottom: none;
+        margin-top: 8px;
+    }
+
+    h3 {
+        color: #94a3b8;
+        font-size: 15px;
+        border-bottom: none;
+        margin-top: 16px;
+        font-family: var(--font-mono);
+        letter-spacing: 0.02em;
+    }
+
+    strong {
+        color: #e8ecf4;
+    }
+
+    a {
+        color: #22d3ee;
+    }
+
+    hr {
+        height: 1px;
+        background: linear-gradient(to right,
+                transparent,
+                rgba(148, 163, 184, 0.3),
+                transparent);
+        margin: 24px 0;
+    }
+
+    ul {
+        list-style: none;
+        padding-left: 0;
+
+        li {
+            position: relative;
+            padding-left: 20px;
+            margin-bottom: 8px;
+
+            &::before {
+                content: "▸";
+                position: absolute;
+                left: 0;
+                color: #22d3ee;
+            }
+        }
+    }
+
+    code {
+        background: rgba(34, 211, 238, 0.08);
+        color: #22d3ee;
+    }
+}

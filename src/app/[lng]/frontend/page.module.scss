@@ -1,9 +1,14 @@
 .slick-item-container {
-    border: 2px solid #707070 ;
-    border-radius: 10px;
-    transition: 0.2s;
+  border: 1px solid #1c2537;
+  border-radius: 16px;
+  background: rgba(11, 17, 32, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transition: all 0.3s ease;
 }
 
 .slick-item-container:hover {
-    box-shadow: 0 0 30px #ffffff;
+  border-color: rgba(34, 211, 238, 0.5);
+  box-shadow: 0 8px 32px rgba(34, 211, 238, 0.15);
+  transform: translateY(-4px);
 }

@@ -3,13 +3,10 @@ import "@/app/globals.css";
 import "@/assets/styles.scss";
 import { languages } from "@/app/i18n/config";
 import { AntdProviders } from "@/app/providers/antdProvider";
-import { MobxProviders } from "@/app/providers/mobxProvider";
 import { ClientCookiesProvider } from "@/app/providers/cookiesProvider";
 
 import Header from "@/components/header";
 import Footer from "@/components/footer";
-
-import styles from "./index.module.scss";
 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -35,38 +32,16 @@ export default async function RootLayout({
   const { lng } = await params;
   return (
     <html lang={lng || "cn"}>
-      <body>
+      <body className="font-display bg-void text-ink antialiased">
         <ClientCookiesProvider>
-        <StarBackground />
-        <MobxProviders>
           <AntdProviders>
-            <div
-              className={[
-                styles["page-background"],
-                "w-full h-[100vh] flex items-center justify-center overflow-hidden",
-              ].join(" ")}
-            >
-              <div className={[styles["main-card-background"]].join(" ")}>
-                <div
-                  className={[styles["main-card-light-container"]].join(" ")}
-                >
-                  <div className={[styles["main-card-light"]].join(" ")} />
-                </div>
-
-                <div
-                  className={[
-                    styles["main-card-container"],
-                    "flex flex-col px-10",
-                  ].join(" ")}
-                >
-                  <Header lng={lng || "cn"}></Header>
-                  <div className="flex-1">{children}</div>
-                  <Footer></Footer>
-                </div>
-              </div>
+            <StarBackground />
+            <div className="relative z-10 flex min-h-screen flex-col">
+              <Header lng={lng || "cn"} />
+              <main className="flex-1">{children}</main>
+              <Footer />
             </div>
           </AntdProviders>
-        </MobxProviders>
         </ClientCookiesProvider>
       </body>
     </html>

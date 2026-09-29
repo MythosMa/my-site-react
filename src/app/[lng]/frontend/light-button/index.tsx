@@ -22,9 +22,10 @@ const LightButton = ({
       if (button) {
         // const x = e.offsetX;
         // const y = e.offsetY;
-        const mainZoom = parseFloat(
-          document.body.style.getPropertyValue("--mainZoom")
-        );
+        const mainZoom =
+          parseFloat(
+            document.body.style.getPropertyValue("--mainZoom")
+          ) || 1;
         const x = e.offsetX / mainZoom;
         const y = e.offsetY / mainZoom;
         button.style.setProperty("--left", `${x}px`);

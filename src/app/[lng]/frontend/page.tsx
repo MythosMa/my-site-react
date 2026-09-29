@@ -4,6 +4,7 @@ import { useTranslation } from "@/app/i18n/client";
 import Slider from "react-slick";
 
 import styled from "styled-components";
+import { motion } from "framer-motion";
 import styles from "./page.module.scss";
 
 import SlickItem from "./components/slick-item";
@@ -75,7 +76,7 @@ const Frontend = ({ params }: { params: Params }) => {
 
   const renderSlickItem = (key: string, children: React.ReactNode) => {
     return (
-      <div key={key} className={"w-full h-full p-4"}>
+      <div key={key} className={"w-full h-full p-3"}>
         <div
           className={[styles["slick-item-container"], "w-full h-full"].join(
             " "
@@ -88,43 +89,67 @@ const Frontend = ({ params }: { params: Params }) => {
   };
 
   return (
-    <div className="p-4 w-full h-full flex flex-col">
-      <div className="w-full flex flex-col">
-        <div className=" text-white text-[24px] font-bold">{t("title")}</div>
-        <div className="text-[#c8c8c8] text-[14px] font-bold">{t("tip")}</div>
-      </div>
-      <div className="mt-2 w-full flex-1 text-white">
+    <div className="section-shell pb-16">
+      <motion.div
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="pt-16 md:pt-20"
+      >
+        <div className="flex items-center gap-3">
+          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-cyan" />
+          <span className="font-mono text-[13px] tracking-[0.3em] text-ink-dim uppercase">
+            {t("eyebrow")}
+          </span>
+        </div>
+        <h1 className="mt-4 text-[36px] font-extrabold md:text-[52px]">
+          <span className="text-gradient">{t("title")}</span>
+        </h1>
+        <p className="mt-4 max-w-[620px] text-[15px] leading-7 text-ink-dim">
+          {t("tip")}
+        </p>
+      </motion.div>
+
+      <motion.div
+        initial={{ opacity: 0, y: 32 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+        className="mt-12 text-ink"
+      >
         <StyledSlider
-          className="h-full"
           infinite={false}
           autoplay={false}
           responsive={[
             {
               breakpoint: 1920,
               settings: {
-                slidesToShow: 4,
+                slidesToShow: 3,
               },
             },
             {
               breakpoint: 1280,
               settings: {
-                slidesToShow: 3,
+                slidesToShow: 2,
+              },
+            },
+            {
+              breakpoint: 768,
+              settings: {
+                slidesToShow: 1,
               },
             },
           ]}
-          slidesToShow={4}
+          slidesToShow={3}
           slidesToScroll={1}
         >
-          {Items &&
-            Items.length &&
-            Items.map((item, index) => {
-              return renderSlickItem(
-                `slick-item-` + index,
-                <SlickItem {...item}></SlickItem>
-              );
-            })}
+          {Items.map((item, index) => {
+            return renderSlickItem(
+              `slick-item-` + index,
+              <SlickItem {...item}></SlickItem>
+            );
+          })}
         </StyledSlider>
-      </div>
+      </motion.div>
     </div>
   );
 };

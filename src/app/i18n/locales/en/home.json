@@ -1,5 +1,29 @@
 {
-  "welcome": "Welcome to Mythos Ma's website!",
-  "content": "Here is a website created by a developer for fun. It includes some development experiences of Mythos Ma, some randomly written widgets, projects that are planned, and some work experiences. Feel free to take a look around, and let me know if there's anything that interests you!",
-  "buildTip": "The website is under construction. Here are a few things you can click on:"
+  "hero": {
+    "eyebrow": "MYTHOS MA · SENIOR FRONTEND ENGINEER",
+    "title1": "From Game Engines",
+    "title2": "to Industrial Visualization",
+    "roles": {
+      "1": "Game Client Developer",
+      "2": "Game Dev Instructor",
+      "3": "Frontend Engineer",
+      "4": "Full-stack Engineer",
+      "5": "Tech Lead"
+    },
+    "description": "13 years across games, edtech, international brand sites and smart-warehouse systems. Specialized in graphics, complex interaction and data visualization — interfaces should look good AND hold up in production.",
+    "cta1": "View My Journey",
+    "cta2": "Browse Projects"
+  },
+  "stats": {
+    "years": "Years of Engineering",
+    "projects": "Shipped Projects",
+    "languages": "Programming Languages",
+    "industries": "Industries Covered"
+  },
+  "projects": {
+    "title": "Side Projects",
+    "more": "All Projects",
+    "tip": "Small games and algorithm demos built after work — click to play:",
+    "open": "Open"
+  }
 }
