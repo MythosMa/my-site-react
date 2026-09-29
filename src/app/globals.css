@@ -1,22 +1,24 @@
 @import "tailwindcss";
 
 /* ============================================================
-   设计系统 tokens —— "深空叙事 Deep Space Narrative"
+   设计系统 tokens —— "深空叙事 · 降饱和单色系"
+   强调色只有一个：accent（灰调 teal）。
+   sand 仅用于 Work 页"人生间章"的暖色例外。
+   改配色 = 只改这里，全站类名用语义 token（accent/sand）。
    详见 docs/design.md
    ============================================================ */
 @theme {
-  --color-void: #04060f;
-  --color-abyss: #070b16;
-  --color-surface: #0b1120;
-  --color-surface-2: #101828;
-  --color-hairline: #1c2537;
-  --color-ink: #e8ecf4;
-  --color-ink-dim: #94a3b8;
-  --color-ink-faint: #5b6b85;
-  --color-cyan: #22d3ee;
-  --color-aurora: #818cf8;
-  --color-magenta: #e879f9;
-  --color-amber: #fbbf24;
+  --color-void: #05070a;
+  --color-abyss: #080b11;
+  --color-surface: #0c1017;
+  --color-surface-2: #121722;
+  --color-hairline: #1d2430;
+  --color-ink: #e6e9ee;
+  --color-ink-dim: #9aa4b2;
+  --color-ink-faint: #5d6673;
+  --color-accent: #6fa8a0;
+  --color-accent-bright: #8fc4bc;
+  --color-sand: #c2a878;
 
   --font-display: var(--font-next), "PingFang SC", "Microsoft YaHei",
     system-ui, sans-serif;
@@ -30,9 +32,9 @@
 }
 
 :root {
-  --foreground-rgb: 232, 236, 244;
-  --background-start-rgb: 4, 6, 15;
-  --background-end-rgb: 7, 11, 22;
+  --foreground-rgb: 230, 233, 238;
+  --background-start-rgb: 5, 7, 10;
+  --background-end-rgb: 8, 11, 17;
 }
 
 html {
@@ -47,15 +49,9 @@ body {
   --mainZoom: 1;
 }
 
-/* 渐变大字：用于 hero 标题、章节数字等 */
+/* 渐变大字：白 → 灰 teal，同色相微渐变，克制不彩虹 */
 .text-gradient {
-  background: linear-gradient(
-    100deg,
-    #e8ecf4 10%,
-    #22d3ee 45%,
-    #818cf8 70%,
-    #e879f9 95%
-  );
+  background: linear-gradient(100deg, #eef1f4 20%, #a9c6c0 60%, #6fa8a0 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -63,7 +59,7 @@ body {
 
 /* 玻璃拟态面板 */
 .glass-panel {
-  background: rgba(11, 17, 32, 0.55);
+  background: rgba(12, 16, 23, 0.55);
   border: 1px solid var(--color-hairline);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -83,7 +79,7 @@ body {
   background: linear-gradient(
     to right,
     transparent 0%,
-    rgba(148, 163, 184, 0.35) 50%,
+    rgba(154, 164, 178, 0.3) 50%,
     transparent 100%
   );
 }
@@ -93,7 +89,27 @@ body {
   width: 100%;
   max-width: 1200px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 16px;
+}
+
+@media (min-width: 768px) {
+  .section-shell {
+    padding: 0 24px;
+  }
+}
+
+/* react-slick 覆写：让 slide 撑满外层容器高度，箭头跟随主色。
+   用 .frontend-slider 提升一级特异性，避免依赖样式表加载顺序 */
+.frontend-slider .slick-list,
+.frontend-slider .slick-track,
+.frontend-slider .slick-slide,
+.frontend-slider .slick-slide > div {
+  height: 100%;
+}
+
+.frontend-slider .slick-prev::before,
+.frontend-slider .slick-next::before {
+  color: var(--color-accent);
 }
 
 @utility text-balance {

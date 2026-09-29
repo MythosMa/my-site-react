@@ -22,22 +22,22 @@
 
 ### 2.1 配色（定义在 `src/app/globals.css` 的 `@theme`）
 
+> v2 修订（2026-09-29）：应用户反馈"AI 感略重"，废弃青→紫→品红彩虹渐变，改为**降饱和单色系**——全站只有一个强调色 `accent`（灰调 teal），类名全部改用语义 token，改配色只需改 `@theme` 一处。
+
 | Token | 色值 | 用途 |
 |---|---|---|
-| `void` | `#04060f` | 页面底色（深空黑） |
-| `abyss` / `surface` / `surface-2` | `#070b16` / `#0b1120` / `#101828` | 面板层次 |
-| `hairline` | `#1c2537` | 边框、分隔线 |
-| `ink` / `ink-dim` / `ink-faint` | `#e8ecf4` / `#94a3b8` / `#5b6b85` | 三级文字 |
-| `cyan` | `#22d3ee` | 主强调色（科技感、呼应 WebGL） |
-| `aurora` | `#818cf8` | 次强调色（渐变搭配） |
-| `magenta` | `#e879f9` | 渐变点缀 |
-| `amber` | `#fbbf24` | **专用**于"人生间章"（日本那一年）——暖色在一页冷色中制造情绪转折点 |
+| `void` | `#05070a` | 页面底色（近黑，中性偏蓝灰） |
+| `abyss` / `surface` / `surface-2` | `#080b11` / `#0c1017` / `#121722` | 面板层次 |
+| `hairline` | `#1d2430` | 边框、分隔线 |
+| `ink` / `ink-dim` / `ink-faint` | `#e6e9ee` / `#9aa4b2` / `#5d6673` | 三级文字 |
+| `accent` | `#6fa8a0` | **唯一强调色**（降饱和 teal，hover 用 `accent-bright #8fc4bc`） |
+| `sand` | `#c2a878` | **专用**于"人生间章"（日本那一年）等暖色例外 |
 
-原则：**冷色为主、单一暖色例外**。amber 只出现在间章相关内容上，形成"叙事里的一次呼吸"。
+原则：**冷色为主、单一暖色例外、拒绝彩虹渐变**。渐变大字 `.text-gradient` 改为白→灰 teal 的同色相微渐变；sand 只出现在间章和"其他/彩蛋"分组标记上。
 
 ### 2.2 排版
 
-- 标题：超大字号（hero 76px / 页头 52px）+ `font-extrabold`，渐变大字用 `.text-gradient`（白→青→紫→品红）。
+- 标题：超大字号（hero 64px / 页头 52px，移动端 36px）+ `font-extrabold`，渐变大字用 `.text-gradient`（白→灰 teal 微渐变）。
 - 标签/编号/代码感文字：等宽字体（`font-mono`）+ 大 letterspacing + 全大写，如 `CAREER TIMELINE`、`01`、`> 游戏开发讲师`。这是"工程师气质"的主要来源。
 - 正文：14–16px，行高 1.7+，颜色用 `ink-dim`（不刺眼的灰蓝）。
 
@@ -68,12 +68,12 @@
 ### Work（`/[lng]/work`）
 - **技能星图**：替代原词云。词云信息密度低且不可读，改为按权重分三档字号的技能标签流（数据仍来自 `word-clouds` API），保留数据源但提高可读性。
 - **章节时间线**：左侧粘性导航（年份 + 发光圆点，IntersectionObserver 滚动监听高亮当前章节，点击平滑跳转）；右侧章节卡片（大号半透明编号、年份 pill、Markdown 正文暗色主题适配）。
-- **人生间章**：检测到"日本/流浪"关键词的条目自动切换为 amber 主题卡片，导航里也标注 `✦ 人生间章`。
+- **人生间章**：检测到"日本/流浪"关键词的条目自动切换为 sand 暖色主题卡片，导航里也标注 `✦ 人生间章`。
 
 ### Project（`/[lng]/project`）
-- 按领域分组：小游戏 / 算法可视化（`PROJECT_META` 映射表），后端新增未登记的项目会落入"其他"分组兜底，不会丢失展示。
-- 卡片：emoji 图标 + 编号 + 标题 + 一句话介绍 + 技术标签 + 鼠标跟随聚光灯（`SpotlightCard`，radial-gradient 跟随 `--mx/--my`）。
-- 项目介绍文案在 `locales/*/project.json`，是我根据项目名写的初稿，**请核对修改**（尤其 Mess Game 的描述是猜测的）。
+- 按领域分组：小游戏 / 算法可视化 / 其他。**图标使用 heroicons 线性图标**（按分组统一：SparklesIcon=游戏、BeakerIcon=算法、CubeIcon=其他），不使用 emoji。
+- **服务端接管预留**：`SubWebDto` 已扩展可选字段 `description` / `tags` / `group`。后端 `sub-webs` 接口返回这些字段后前端自动优先使用；届时可删除 `PROJECT_META` 映射与 `locales/*/project.json` 里的 `projects` 段（当前本地文案是 AI 初稿，仅作兜底）。
+- 卡片：线性图标 + 编号 + 标题 + 一句话介绍 + 技术标签 + 鼠标跟随聚光灯（`SpotlightCard`，radial-gradient 跟随 `--mx/--my`）。
 
 ### About（`/[lng]/about`）
 - 三段自述（`//` 注释符号开头，工程师梗）+ 数字面板。
@@ -88,9 +88,10 @@
 ## 5. 背景：WebGL 星空
 
 `src/components/starBackground/index.tsx`，Three.js 实现：
-- 三层粒子（远 1600 粒 / 中 600 / 近 160），加色混合，近层带青/品红着色。
+- 三层粒子（远 1600 粒 / 中 600 / 近 140），加色混合。**粒子必须挂圆形 sprite 贴图**（CanvasTexture 径向渐变）——Three.js Points 默认渲染为方块，这是 v1 版"星星变方块"bug 的原因。
+- 粒子配色与色板一致：暖白 `#d8dee8` 为主，少量灰蓝与 accent teal，不使用高饱和彩色。
 - 鼠标视差（lerp 平滑）+ 滚动视差（三层不同速率，制造纵深）。
-- `powerPreference: "low-power"`、pixelRatio 上限 2、组件卸载时完整 dispose。
+- `powerPreference: "low-power"`、pixelRatio 上限 2、组件卸载时完整 dispose（含贴图）。
 
 ## 6. 响应式策略
 

@@ -28,7 +28,7 @@
 | sass | → 1.105 | `@import` 弃用 → `styles.scss` 改 `@use` |
 | three | **新增** 0.186 | WebGL 星空背景 |
 
-**移除的依赖**：`mobx`、`mobx-react-lite`（全站无使用）、`@isoterik/react-word-cloud`（词云被技能标签流替代）。
+**移除的依赖**：`mobx`、`mobx-react-lite`（全站无使用）、`@isoterik/react-word-cloud`（词云被技能标签流替代）、`styled-components`（仅 frontend 页一处用到，且会造成 SSR 类名 hash 不一致，见 §7）。
 
 ## 2. 结构性改动
 
@@ -39,7 +39,7 @@
 - 兼容处理：`--mainZoom` 变量保留为 `1`（frontend 页 light-button 还在读它），并给 parseFloat 加了 `|| 1` 兜底。
 
 ### 新增：设计系统
-- `src/app/globals.css`：`@theme` 色板 tokens（void/surface/ink/cyan/aurora/amber…）+ 公共类 `.text-gradient` / `.glass-panel` / `.section-shell` / `.hairline-bottom`。
+- `src/app/globals.css`：`@theme` 色板 tokens + 公共类 `.text-gradient` / `.glass-panel` / `.section-shell` / `.hairline-bottom`。（v1 初版用 cyan/aurora/amber 彩虹系，v2 已换成降饱和单色系，见 §6；当前 token 为 void/abyss/surface/surface-2/hairline/ink/ink-dim/ink-faint/accent/accent-bright/sand）
 
 ### 新增/重写组件
 | 文件 | 说明 |
@@ -49,7 +49,7 @@
 | `src/components/footer/index.tsx` | 重写：数据驱动的社交链接 + 暗色样式，备案信息保留 |
 | `src/components/counter/index.tsx` | 新增：进入视口播放的数字计数器（Home/About 共用） |
 | `src/app/providers/cookiesProvider.tsx` | 新增：react-cookie v8 所需 |
-| `src/app/providers/antdProvider.tsx` | 重写：去掉 zoom 逻辑，加 antd 暗色主题（主色 #22d3ee） |
+| `src/app/providers/antdProvider.tsx` | 重写：去掉 zoom 逻辑，加 antd 暗色主题（v1 主色 #22d3ee → v2 改为 #6fa8a0） |
 
 ### 页面
 | 页面 | 改动 |
@@ -87,9 +87,10 @@
 
 1. 视觉走查后可能需要微调（字号、间距、动画时长都在各 page.tsx 顶部常量或 Tailwind 类里，好改）。
 2. About / Project 文案人工核对。
-3. `request.ts` 里的 token/401 登录逻辑对纯展示站点是死代码（无 login 页），建议后续连同 `src/api/auth/` 一起清理——本次未动，避免牵连部署行为。
+3. ~~`request.ts` 里的 token/401 登录逻辑是死代码~~ → 已在 v3 清理（见 §7）。
 4. 上线流程沿用 `.docker/deploy.sh`（未改动）。合并路径建议：`redesign/ai-era-2026` → `develop` 验证 → `master`。
 5. Work 页后端数据里最后一段写的是"2023.08 – 2026.04｜先汇智能"，如果仍在职，记得更新 Rust 后端数据库里的这条记录（前端无需改）。
+6. 后端接管 Project 文案（description/tags/group）后，删掉前端兜底：`project/page.tsx` 的 `PROJECT_META` + `locales/*/project.json` 的 `projects` 段。
 
 ## 5. 回滚方式
 
@@ -98,3 +99,31 @@
 ```bash
 git checkout develop   # 即回到改造前状态
 ```
+
+## 6. v2 修订（2026-09-29，用户走查反馈）
+
+1. **配色去"AI 感"**：废弃 cyan/aurora/magenta 彩虹系，全站改为降饱和单色系——唯一强调色 `accent #6fa8a0`（灰调 teal）+ `accent-bright` hover 态；暖色 `sand #c2a878` 仅用于间章/彩蛋/其他分组。类名全部改用语义 token（`text-accent`、`border-accent/50`…），以后换色只改 `globals.css` 的 `@theme`。`.text-gradient` 改为白→灰 teal 微渐变。antd 主色、markdown 适配、聚光灯辉光同步更新。
+2. **项目卡片图标**：emoji → heroicons 24/outline 线性图标，按分组统一（game=Sparkles、algorithm=Beaker、other=Cube），默认色 `ink-faint`、hover 变 `accent`。
+3. **服务端接管预留**：`SubWebDto` 扩展可选字段 `description` / `tags` / `group`；Project 页渲染时服务端字段优先，缺省回落本地 `PROJECT_META` + `locales/*/project.json`（i18n 的 group 标签改为 `group.game/algorithm/other` 结构）。后端补齐字段后，前端兜底映射可整体删除。
+4. **前端小挑战布局修复**：根因是旧布局固定卡片高度被移除后，`SlickItem` 内部 `h-1/2` 百分比高度塌陷 + slick-carousel 被升到未验证的 2.0.0。处理：轮播容器给明确高度（440/480/520px 响应式），slick-carousel 降回 1.8.1，箭头颜色随 accent。
+5. **星空方块修复**：Three.js `Points` 默认渲染方形 sprite，为 `PointsMaterial` 增加 CanvasTexture 径向渐变圆形贴图（卸载时 dispose），粒子配色同步降饱和。
+6. **移动端自适应**：`section-shell` 移动端 padding 16px；hero 标题 76px→64px（移动端 36px）；header 在 md 以下为横滚 pill 导航；Work 章节导航移动端隐藏；各网格 1/2/3 列响应式。
+
+## 7. v3 修订（2026-09-29，工程卫生）
+
+这一轮不改视觉，只清掉 Next 16 / React 19 下暴露出来的历史问题。`pnpm lint`（脚本已从失效的 `next lint` 改为 `eslint src`，并补上 flat config `eslint.config.mjs`）从 5 errors + 6 warnings 降到 0。
+
+| 位置 | 问题 | 处理 |
+|---|---|---|
+| `components/header` | 用 state + effect 从 pathname 推导当前页（`set-state-in-effect`，多一次渲染） | 改为渲染期直接推导：`pathname.split("/")[2] \|\| "home"` |
+| `home/page.tsx` Typewriter | effect 体内同步 setState | 收尾分支包进 `setTimeout`，顺带多了 320ms 停顿 |
+| `app/i18n/client.js` | 同上（官方 app-router 示例写法） | 改为 React 认可的"渲染期修正 state"，少一个 effect |
+| `frontend/twitter-heart` | `Array.from(..., () => useRef())` 在回调里调 Hook，违反 Hooks 规则；另有 3 个 ref cleanup 警告 | 删掉全部 ref + `addEventListener` effect，改用 React 合成事件 `onAnimationEnd`；state 数组不再原地修改 |
+| `components/languageSwitcher` | 直接赋值 `window.location.pathname`（整页刷新，且被判为修改外部值） | 改用 `useRouter().push()` + `usePathname()`，客户端路由切换；点击处理从 label 内层 div 提到 menu 的 `onClick`，整行可点 |
+| `hooks/useRequest` | `loading` 闭包过期导致并发去重失效 | 改用 `useRef` 做在途标记 |
+| `api/request.ts` | 401 弹窗 + `window.location.href = "/login"` 是死代码（站点无登录页），且业务错误码返回 `undefined` 会让 `data.filter` 崩 | 删除 token 拦截器/401 分支；业务错误统一 `Promise.reject`，由 `request` 的 catch 提示，`useRequest` 回落到 `defaultValue` |
+| `api/auth/auth.ts`、`constant/request/` | 全站无引用的登录接口与 token key | 删除 |
+| `frontend/page.tsx` | styled-components 的类名 hash 在 SSR/CSR 不一致，控制台报 hydration mismatch | 全站仅此一处用 SC → 移除 `styled-components` 依赖，slick 覆写移到 `globals.css` 的 `.frontend-slider`（两级特异性，不依赖样式表加载顺序）；slick 的 CSS 也从全局 layout 收敛到 frontend 页按需加载 |
+| `components/footer` | 备案图标 36×40 被写成 14×14，Next Image 警告 | 按原比例 13×14，并显式给 `style` |
+
+验证：`pnpm lint` 0 问题、`tsc --noEmit` 通过、`pnpm build` 15 路由全绿；浏览器实测 frontend 页控制台干净（hydration 报错与图片警告消失）、轮播高度 440 正常、twitter-heart 点击后动画链照常推进到 `heart-is-click`、中英文切换 `/cn/frontend` → `/en/frontend` 且 cookie 同步。

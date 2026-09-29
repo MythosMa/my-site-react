@@ -8,8 +8,6 @@ import { ClientCookiesProvider } from "@/app/providers/cookiesProvider";
 import Header from "@/components/header";
 import Footer from "@/components/footer";
 
-import "slick-carousel/slick/slick.css";
-import "slick-carousel/slick/slick-theme.css";
 import StarBackground from "@/components/starBackground";
 import { Params } from "@/types/common";
 

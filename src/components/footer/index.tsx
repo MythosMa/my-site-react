@@ -66,7 +66,7 @@ const Footer = () => {
               key={link.label}
               href={link.href}
               target="_blank"
-              className="group flex w-fit items-center text-ink-faint transition-all duration-300 hover:-translate-y-0.5 hover:text-cyan"
+              className="group flex w-fit items-center text-ink-faint transition-all duration-300 hover:-translate-y-0.5 hover:text-accent"
             >
               <span className={link.iconClass}>{link.icon}</span>
               <span className="ml-2 font-mono text-[12px] tracking-wider">
@@ -85,7 +85,13 @@ const Footer = () => {
             备案号：湘ICP备2024058715号-1
           </Link>
           <div className="flex items-center transition-colors hover:text-ink-dim">
-            <Image src={BeianIcon} alt="beian-icon" width={14} height={14} />
+            <Image
+              src={BeianIcon}
+              alt="beian-icon"
+              width={13}
+              height={14}
+              style={{ width: 13, height: 14 }}
+            />
             <Link
               className="ml-2"
               href="https://beian.mps.gov.cn/#/query/webSearch?code=43011202001076"

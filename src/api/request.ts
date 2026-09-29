@@ -1,56 +1,9 @@
-import { LOCATION_STORAGE_TOKEN } from "@/constant/request";
 import { message, Modal } from "antd";
 import axios, { AxiosRequestConfig } from "axios";
-
-const withoutTokenUrl = ["/login", "/sub-web"];
-
-const isWithoutTokenUrl = (url: string) => {
-  return !withoutTokenUrl.includes(url);
-};
 
 const instance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_BASE_API,
 });
-
-const handleUnauthorized = () => {
-  let timer = 5;
-  const modal = Modal.error({
-    title: "登录失效",
-    content: `请重新登录，${timer}秒后自动跳转`,
-    okText: "重新登录",
-    onOk: () => {
-      clearInterval(intervalFn);
-      localStorage.clear();
-      modal.destroy();
-      window.location.href = "/login";
-    },
-  });
-  const intervalFn = setInterval(() => {
-    modal.update({
-      content: `请重新登录，${--timer}秒后自动跳转`,
-    });
-    if (timer === 0) {
-      clearInterval(intervalFn);
-      localStorage.clear();
-      modal.destroy();
-      window.location.href = "/login";
-    }
-  }, 1000);
-};
-
-// 请求拦截器（预处理）
-instance.interceptors.request.use(
-  (config) => {
-    if (config.url && !isWithoutTokenUrl(config.url)) {
-      const token = localStorage.getItem(LOCATION_STORAGE_TOKEN);
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
-  }
-);
 
 // 请求响应器（处理响应）
 instance.interceptors.response.use(
@@ -75,25 +28,10 @@ instance.interceptors.response.use(
         }
       }
       return data;
-    } else if ([401].includes(code)) {
-      handleUnauthorized();
-    } else {
-      const errorMessage: "modal" | "info" = (
-        response.config as AxiosRequestConfig & {
-          errorMessage: "modal" | "info";
-        }
-      ).errorMessage;
-      if (errorMessage) {
-        if (errorMessage === "modal") {
-          // 弹窗提示
-          Modal.error({
-            content: msg || "操作失败",
-          });
-        } else {
-          message.error(msg || "操作失败");
-        }
-      }
     }
+
+    // 业务错误统一抛出，由 request 的 catch 决定提示方式，避免调用方拿到 undefined
+    return Promise.reject(new Error(msg || "操作失败"));
   },
   (error) => {
     return Promise.reject(error);

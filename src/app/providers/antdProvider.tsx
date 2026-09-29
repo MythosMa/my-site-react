@@ -10,7 +10,7 @@ export function AntdProviders({ children }: { children: React.ReactNode }) {
         theme={{
           algorithm: theme.darkAlgorithm,
           token: {
-            colorPrimary: "#22d3ee",
+            colorPrimary: "#6fa8a0",
             colorBgBase: "#070b16",
             colorTextBase: "#e8ecf4",
             borderRadius: 10,

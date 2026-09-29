@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 type ApiFunction<T> = () => Promise<T>;
 
@@ -21,8 +21,10 @@ export const useRequest = <T>(
   const [loading, setLoading] = useState<boolean>(false);
   const [data, setData] = useState<T>(defaultValue!);
   const [error, setError] = useState<Error | null>(null);
+  const inFlight = useRef(false);
   const fetchData = useCallback(async () => {
-    if (loading) return;
+    if (inFlight.current) return;
+    inFlight.current = true;
     try {
       setLoading(true);
       const res = await apiFunction();
@@ -36,6 +38,7 @@ export const useRequest = <T>(
       }
       setData(defaultValue!);
     } finally {
+      inFlight.current = false;
       setLoading(false);
     }
   }, [apiFunction, defaultValue]);

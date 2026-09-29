@@ -25,9 +25,11 @@ const Typewriter = ({ words }: { words: string[] }) => {
       return () => clearTimeout(timer);
     }
     if (deleting && text === "") {
-      setDeleting(false);
-      setIndex((i) => (i + 1) % words.length);
-      return;
+      const timer = setTimeout(() => {
+        setDeleting(false);
+        setIndex((i) => (i + 1) % words.length);
+      }, 320);
+      return () => clearTimeout(timer);
     }
     const timer = setTimeout(
       () => {
@@ -43,9 +45,9 @@ const Typewriter = ({ words }: { words: string[] }) => {
   }, [text, deleting, index, words]);
 
   return (
-    <span className="font-mono text-cyan">
+    <span className="font-mono text-accent">
       {text}
-      <span className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.15em] animate-pulse bg-cyan" />
+      <span className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.15em] animate-pulse bg-accent" />
     </span>
   );
 };
@@ -89,7 +91,7 @@ const Home = ({ params }: { params: Params }) => {
           transition={{ duration: 0.7, ease: easeOut }}
           className="flex items-center gap-3"
         >
-          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-cyan" />
+          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-accent" />
           <span className="font-mono text-[13px] tracking-[0.3em] text-ink-dim uppercase">
             {t("hero.eyebrow")}
           </span>
@@ -99,7 +101,7 @@ const Home = ({ params }: { params: Params }) => {
           initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.1, ease: easeOut }}
-          className="mt-6 text-[44px] leading-[1.15] font-extrabold md:text-[76px]"
+          className="mt-6 text-[36px] leading-[1.15] font-extrabold md:text-[64px]"
         >
           <span className="block text-ink">{t("hero.title1")}</span>
           <span className="text-gradient block">{t("hero.title2")}</span>
@@ -132,13 +134,13 @@ const Home = ({ params }: { params: Params }) => {
         >
           <Link
             href={`/${lng}/work`}
-            className="rounded-full bg-gradient-to-r from-cyan to-aurora px-7 py-3 text-[15px] font-semibold text-void transition-transform duration-300 hover:scale-105 hover:shadow-[0_0_28px_rgba(34,211,238,0.45)]"
+            className="rounded-full bg-gradient-to-r from-accent to-accent-bright px-7 py-3 text-[15px] font-semibold text-void transition-transform duration-300 hover:scale-105 hover:shadow-[0_0_28px_rgba(111,168,160,0.45)]"
           >
             {t("hero.cta1")}
           </Link>
           <Link
             href={`/${lng}/project`}
-            className="glass-panel rounded-full px-7 py-3 text-[15px] font-medium text-ink transition-all duration-300 hover:border-cyan/60 hover:text-cyan"
+            className="glass-panel rounded-full px-7 py-3 text-[15px] font-medium text-ink transition-all duration-300 hover:border-accent/60 hover:text-accent"
           >
             {t("hero.cta2")}
           </Link>
@@ -155,7 +157,7 @@ const Home = ({ params }: { params: Params }) => {
             transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
             className="flex h-9 w-5 items-start justify-center rounded-full border border-ink-faint/50 p-1"
           >
-            <span className="h-2 w-[3px] rounded-full bg-cyan" />
+            <span className="h-2 w-[3px] rounded-full bg-accent" />
           </motion.span>
           <span className="font-mono text-[11px] tracking-[0.25em] uppercase">
             Scroll
@@ -187,7 +189,7 @@ const Home = ({ params }: { params: Params }) => {
           </h2>
           <Link
             href={`/${lng}/project`}
-            className="font-mono text-[13px] text-ink-dim transition-colors hover:text-cyan"
+            className="font-mono text-[13px] text-ink-dim transition-colors hover:text-accent"
           >
             {t("projects.more")} →
           </Link>
@@ -206,12 +208,12 @@ const Home = ({ params }: { params: Params }) => {
               <Link
                 href={toAbsolute(item.url)}
                 target="_blank"
-                className="glass-panel group flex h-full flex-col rounded-xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-cyan/50 hover:shadow-[0_8px_32px_rgba(34,211,238,0.15)]"
+                className="glass-panel group flex h-full flex-col rounded-xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-[0_8px_32px_rgba(111,168,160,0.15)]"
               >
-                <span className="font-mono text-[11px] text-ink-faint transition-colors group-hover:text-cyan">
+                <span className="font-mono text-[11px] text-ink-faint transition-colors group-hover:text-accent">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="mt-3 text-[16px] font-semibold text-ink transition-colors group-hover:text-cyan">
+                <span className="mt-3 text-[16px] font-semibold text-ink transition-colors group-hover:text-accent">
                   {item.name}
                 </span>
                 <span className="mt-auto pt-4 text-[12px] text-ink-faint opacity-0 transition-opacity duration-300 group-hover:opacity-100">

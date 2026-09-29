@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import styles from "./index.module.scss";
 
 const TwitterHeartComponent = ({ size }: { size: number }) => {
@@ -102,27 +102,17 @@ const TwitterHeartComponent = ({ size }: { size: number }) => {
 
   const [heartAnimationStep, setHeartAnimationStep] = useState(0);
   const [ringAnimationStep, setRingAnimationStep] = useState(0);
-  const [circlesAnimationStep, setCirclesAnimationStep] = useState(
-    animDatas.circles.map(() => 0)
+  const [circlesAnimationStep, setCirclesAnimationStep] = useState<number[]>(
+    () => animDatas.circles.map(() => 0)
   );
 
-  const heartAnimRef = useRef<HTMLDivElement>(null);
-  const ringAnimRef = useRef<HTMLDivElement>(null);
-  const circlesAnimRefs = Array.from({ length: animDatas.circles.length }, () =>
-    useRef<HTMLDivElement>(null)
-  );
-
-  const animationCallback = (value: AnimationEvent) => {
-    value.animationName.includes("heart") &&
-      setHeartAnimationStep(heartAnimationStep + 1);
-    value.animationName.includes("ring") &&
-      setRingAnimationStep(ringAnimationStep + 1);
-    animDatas.circles.forEach((circle, index) => {
-      if (value.animationName.includes("circle-anim-" + index)) {
-        circlesAnimationStep[index] += 1;
-      }
-    });
-    setCirclesAnimationStep(circlesAnimationStep);
+  const animationCallback = (value: React.AnimationEvent<HTMLDivElement>) => {
+    if (value.animationName.includes("heart")) {
+      setHeartAnimationStep((step) => step + 1);
+    }
+    if (value.animationName.includes("ring")) {
+      setRingAnimationStep((step) => step + 1);
+    }
   };
 
   const handleClick = () => {
@@ -140,50 +130,15 @@ const TwitterHeartComponent = ({ size }: { size: number }) => {
           ? 0
           : ringAnimationStep + 1
       );
-      animDatas.circles.map((circle, index) => {
-        circlesAnimationStep[index] =
-          circlesAnimationStep[index] + 1 >= circle.circleAnimationList.length
+      setCirclesAnimationStep(
+        circlesAnimationStep.map((step, index) =>
+          step + 1 >= animDatas.circles[index].circleAnimationList.length
             ? 0
-            : circlesAnimationStep[index] + 1;
-      });
-      setCirclesAnimationStep(circlesAnimationStep);
+            : step + 1
+        )
+      );
     }
   };
-  useEffect(() => {
-    if (heartAnimRef.current) {
-      heartAnimRef.current.addEventListener("animationend", animationCallback);
-    }
-    if (ringAnimRef.current) {
-      ringAnimRef.current.addEventListener("animationend", animationCallback);
-    }
-    for (let i = 0; i < animDatas.circles.length; i++) {
-      const circleAnimRef = circlesAnimRefs[i];
-      if (circleAnimRef.current) {
-        circleAnimRef.current.addEventListener(
-          "animationend",
-          animationCallback
-        );
-      }
-    }
-
-    return () => {
-      if (heartAnimRef.current) {
-        heartAnimRef.current.removeEventListener(
-          "animationend",
-          animationCallback
-        );
-      }
-      if (ringAnimRef.current) {
-        ringAnimRef.current.removeEventListener("animationend", animationCallback);
-      }
-      for (let i = 0; i < animDatas.circles.length; i++) {
-        const circleAnimRef = circlesAnimRefs[i];
-        if (circleAnimRef.current) {
-          circleAnimRef.current.removeEventListener("animationend", animationCallback);
-        }
-      }
-    };
-  }, [animationCallback]);
 
   return (
     <div
@@ -192,7 +147,7 @@ const TwitterHeartComponent = ({ size }: { size: number }) => {
       onClick={handleClick}
     >
       <div
-        ref={heartAnimRef}
+        onAnimationEnd={animationCallback}
         className={[
           styles.heart,
           styles[animDatas.heartAnimationList[heartAnimationStep]],
@@ -203,7 +158,7 @@ const TwitterHeartComponent = ({ size }: { size: number }) => {
         <div className={styles["heart-square"]} />
       </div>
       <div
-        ref={ringAnimRef}
+        onAnimationEnd={animationCallback}
         className={[
           styles.ring,
           styles[animDatas.ringAnimationList[ringAnimationStep]],
@@ -212,7 +167,6 @@ const TwitterHeartComponent = ({ size }: { size: number }) => {
       {animDatas.circles.map((circle, index) => {
         return (
           <div
-            ref={circlesAnimRefs[index]}
             key={`circle-${index}`}
             className={
               styles[circle.circleAnimationList[circlesAnimationStep[index]]]

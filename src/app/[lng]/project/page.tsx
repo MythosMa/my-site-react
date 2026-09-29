@@ -3,26 +3,42 @@
 import { useEffect, useRef, use } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
+import {
+  BeakerIcon,
+  CubeIcon,
+  SparklesIcon,
+} from "@heroicons/react/24/outline";
 import { useTranslation } from "@/app/i18n/client";
-import { getSubWebApi } from "@/api/subWeb";
+import { getSubWebApi, SubWebDto } from "@/api/subWeb";
 import { useRequest } from "@/hooks/useRequest";
 import { Params } from "@/types/common";
 import styles from "./index.module.scss";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
-type ProjectMeta = {
-  group: "game" | "algorithm";
-  emoji: string;
+/**
+ * 本地兜底元数据：后端 sub-webs 接口补充 description/tags/group 字段后，
+ * 服务端数据优先，届时本映射与 locales 里 project.json 的 projects 段可删除
+ * （详见 docs/redesign-log.md「服务端接管预留」）。
+ */
+const PROJECT_META: Record<string, { group: string }> = {
+  "Run Game": { group: "game" },
+  "Mess Game": { group: "game" },
+  Tetris: { group: "game" },
+  "A Star": { group: "algorithm" },
+  "Game of Life": { group: "algorithm" },
 };
 
-const PROJECT_META: Record<string, ProjectMeta> = {
-  "Run Game": { group: "game", emoji: "🏃" },
-  "Mess Game": { group: "game", emoji: "🧩" },
-  Tetris: { group: "game", emoji: "🧱" },
-  "A Star": { group: "algorithm", emoji: "🌟" },
-  "Game of Life": { group: "algorithm", emoji: "🦠" },
+const GROUP_ICONS: Record<string, React.ReactNode> = {
+  game: <SparklesIcon className="h-7 w-7" />,
+  algorithm: <BeakerIcon className="h-7 w-7" />,
+  other: <CubeIcon className="h-7 w-7" />,
 };
+
+const GROUP_ORDER = ["game", "algorithm", "other"] as const;
+
+const resolveGroup = (item: SubWebDto) =>
+  item.group ?? PROJECT_META[item.name]?.group ?? "other";
 
 const toAbsolute = (url: string) => {
   if (/^https?:\/\//.test(url)) return url;
@@ -72,16 +88,19 @@ const Project = ({ params }: { params: Params }) => {
     }
   }, [fetchData]);
 
-  const groups: { key: "game" | "algorithm"; labelKey: string }[] = [
-    { key: "game", labelKey: "groupGame" },
-    { key: "algorithm", labelKey: "groupAlgorithm" },
-  ];
+  const renderCard = (item: SubWebDto, index: number) => {
+    const group = resolveGroup(item);
+    // 服务端字段优先，缺省回落到本地 i18n 文案
+    const description =
+      item.description ?? t(`projects.${item.name}.description`);
+    const tags =
+      item.tags ??
+      ((t(`projects.${item.name}.tags`, {
+        returnObjects: true,
+        defaultValue: "",
+      }) as string[]) ||
+        []);
 
-  const renderCard = (
-    item: { id: number; name: string; url: string },
-    index: number
-  ) => {
-    const meta = PROJECT_META[item.name];
     return (
       <motion.div
         key={item.id}
@@ -90,29 +109,28 @@ const Project = ({ params }: { params: Params }) => {
         viewport={{ once: true, margin: "-40px" }}
         transition={{ duration: 0.55, delay: index * 0.07, ease: easeOut }}
       >
-        <Link href={toAbsolute(item.url)} target="_blank" className="block h-full">
+        <Link
+          href={toAbsolute(item.url)}
+          target="_blank"
+          className="block h-full"
+        >
           <SpotlightCard className="glass-panel group flex h-full flex-col rounded-2xl p-7 transition-all duration-300 hover:-translate-y-1.5">
             <div className="flex items-start justify-between">
-              <span className="text-[36px] leading-none">
-                {meta?.emoji ?? "🕹️"}
+              <span className="text-ink-faint transition-colors duration-300 group-hover:text-accent">
+                {GROUP_ICONS[group] ?? GROUP_ICONS.other}
               </span>
-              <span className="font-mono text-[11px] text-ink-faint transition-colors group-hover:text-cyan">
+              <span className="font-mono text-[11px] text-ink-faint transition-colors group-hover:text-accent">
                 {String(index + 1).padStart(2, "0")}
               </span>
             </div>
-            <h3 className="mt-6 text-[20px] font-bold text-ink transition-colors group-hover:text-cyan">
+            <h3 className="mt-6 text-[20px] font-bold text-ink transition-colors group-hover:text-accent">
               {item.name}
             </h3>
             <p className="mt-3 flex-1 text-[13px] leading-6 text-ink-dim">
-              {t(`projects.${item.name}.description`)}
+              {description}
             </p>
             <div className="mt-5 flex flex-wrap gap-2">
-              {(
-                t(`projects.${item.name}.tags`, {
-                  returnObjects: true,
-                  defaultValue: "",
-                }) as string[]
-              ).map((tag) => (
+              {tags.map((tag) => (
                 <span
                   key={tag}
                   className="rounded-full border border-hairline bg-surface-2/60 px-2.5 py-0.5 font-mono text-[11px] text-ink-dim"
@@ -122,13 +140,18 @@ const Project = ({ params }: { params: Params }) => {
               ))}
             </div>
             <span className="mt-6 inline-flex items-center font-mono text-[12px] text-ink-faint opacity-0 transition-all duration-300 group-hover:opacity-100">
-              {t("playNow")} <span className="ml-1 text-cyan">↗</span>
+              {t("playNow")} <span className="ml-1 text-accent">↗</span>
             </span>
           </SpotlightCard>
         </Link>
       </motion.div>
     );
   };
+
+  const groups = GROUP_ORDER.map((key) => ({
+    key,
+    items: data.filter((item) => resolveGroup(item) === key),
+  })).filter((g) => g.items.length > 0);
 
   return (
     <div className="section-shell pb-16">
@@ -139,7 +162,7 @@ const Project = ({ params }: { params: Params }) => {
         className="pt-16 md:pt-20"
       >
         <div className="flex items-center gap-3">
-          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-cyan" />
+          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-accent" />
           <span className="font-mono text-[13px] tracking-[0.3em] text-ink-dim uppercase">
             {t("eyebrow")}
           </span>
@@ -152,40 +175,24 @@ const Project = ({ params }: { params: Params }) => {
         </p>
       </motion.div>
 
-      {groups.map((group) => {
-        const items = data.filter(
-          (item) => PROJECT_META[item.name]?.group === group.key
-        );
-        if (!items.length) return null;
-        return (
-          <section key={group.key} className="mt-14">
-            <h2 className="flex items-center gap-3 text-[20px] font-bold text-ink">
-              <span className="h-4 w-[3px] rounded-full bg-gradient-to-b from-cyan to-aurora" />
-              {t(group.labelKey)}
-            </h2>
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {items.map((item, index) => renderCard(item, index))}
-            </div>
-          </section>
-        );
-      })}
-
-      {/* 未归类项目兜底（后端新增项目时不会丢失展示） */}
-      {(() => {
-        const rest = data.filter((item) => !PROJECT_META[item.name]);
-        if (!rest.length) return null;
-        return (
-          <section className="mt-14">
-            <h2 className="flex items-center gap-3 text-[20px] font-bold text-ink">
-              <span className="h-4 w-[3px] rounded-full bg-gradient-to-b from-aurora to-magenta" />
-              {t("groupOther")}
-            </h2>
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {rest.map((item, index) => renderCard(item, index))}
-            </div>
-          </section>
-        );
-      })()}
+      {groups.map((group) => (
+        <section key={group.key} className="mt-14">
+          <h2 className="flex items-center gap-3 text-[20px] font-bold text-ink">
+            <span
+              className={[
+                "h-4 w-[3px] rounded-full bg-gradient-to-b",
+                group.key === "other"
+                  ? "from-sand to-sand/40"
+                  : "from-accent to-accent-bright/40",
+              ].join(" ")}
+            />
+            {t(`group.${group.key}`)}
+          </h2>
+          <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {group.items.map((item, index) => renderCard(item, index))}
+          </div>
+        </section>
+      ))}
     </div>
   );
 };

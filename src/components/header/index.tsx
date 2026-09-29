@@ -20,13 +20,8 @@ const NAV_ITEMS = [
 const Header = ({ lng }: { lng: string }) => {
   const { t } = useTranslation(lng, "header");
   const pathname = usePathname();
-  const [currentPage, setCurrentPage] = useState<string>("home");
+  const currentPage = pathname.split("/")[2] || "home";
   const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const pathnameArray = pathname.split("/");
-    setCurrentPage(pathnameArray.length > 2 ? pathnameArray[2] : "home");
-  }, [pathname]);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -53,7 +48,7 @@ const Header = ({ lng }: { lng: string }) => {
           className="group flex items-baseline text-[18px] font-bold tracking-wide text-ink"
         >
           <span className="text-gradient">MYTHOS</span>
-          <span className="ml-1.5 text-ink-dim transition-colors group-hover:text-cyan">
+          <span className="ml-1.5 text-ink-dim transition-colors group-hover:text-accent">
             MA
           </span>
         </Link>
@@ -79,7 +74,7 @@ const Header = ({ lng }: { lng: string }) => {
                 {isCurrent && (
                   <motion.span
                     layoutId="nav-active"
-                    className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-cyan to-aurora"
+                    className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-accent to-accent-bright"
                     transition={{ type: "spring", stiffness: 400, damping: 32 }}
                   />
                 )}
@@ -104,7 +99,7 @@ const Header = ({ lng }: { lng: string }) => {
               className={[
                 "shrink-0 rounded-full px-3.5 py-1.5 text-[13px] transition-colors",
                 isCurrent
-                  ? "bg-cyan/10 font-medium text-cyan"
+                  ? "bg-accent/10 font-medium text-accent"
                   : "text-ink-dim hover:text-ink",
               ].join(" ")}
             >

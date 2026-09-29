@@ -2,8 +2,9 @@
 
 import { useTranslation } from "@/app/i18n/client";
 import Slider from "react-slick";
+import "slick-carousel/slick/slick.css";
+import "slick-carousel/slick/slick-theme.css";
 
-import styled from "styled-components";
 import { motion } from "framer-motion";
 import styles from "./page.module.scss";
 
@@ -13,15 +14,6 @@ import React, { use } from "react";
 import LightButton from "./light-button";
 import SquareLoading from "./square-loading";
 import { Params } from "@/types/common";
-
-const StyledSlider = styled(Slider)`
-  .slick-list,
-  .slick-track,
-  .slick-slide,
-  .slick-slide > div {
-    height: 100%;
-  }
-`;
 
 const Frontend = ({ params }: { params: Params }) => {
   const { lng } = use(params);
@@ -97,7 +89,7 @@ const Frontend = ({ params }: { params: Params }) => {
         className="pt-16 md:pt-20"
       >
         <div className="flex items-center gap-3">
-          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-cyan" />
+          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-accent" />
           <span className="font-mono text-[13px] tracking-[0.3em] text-ink-dim uppercase">
             {t("eyebrow")}
           </span>
@@ -114,9 +106,10 @@ const Frontend = ({ params }: { params: Params }) => {
         initial={{ opacity: 0, y: 32 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className="mt-12 text-ink"
+        className="frontend-slider mt-12 h-[440px] text-ink sm:h-[480px] md:h-[520px]"
       >
-        <StyledSlider
+        <Slider
+          className="h-full"
           infinite={false}
           autoplay={false}
           responsive={[
@@ -148,7 +141,7 @@ const Frontend = ({ params }: { params: Params }) => {
               <SlickItem {...item}></SlickItem>
             );
           })}
-        </StyledSlider>
+        </Slider>
       </motion.div>
     </div>
   );

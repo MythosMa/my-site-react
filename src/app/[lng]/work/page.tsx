@@ -48,7 +48,7 @@ const SkillField = ({ words }: { words: WordCloudDTO[] }) => {
             delay: Math.min(index * 0.02, 0.8),
             ease: easeOut,
           }}
-          className={`${skillTier(word.value)} transition-colors duration-300 hover:text-cyan`}
+          className={`${skillTier(word.value)} transition-colors duration-300 hover:text-accent`}
         >
           {word.text}
         </motion.span>
@@ -121,7 +121,7 @@ const Work = ({ params }: { params: Params }) => {
         className="pt-16 md:pt-20"
       >
         <div className="flex items-center gap-3">
-          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-cyan" />
+          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-accent" />
           <span className="font-mono text-[13px] tracking-[0.3em] text-ink-dim uppercase">
             {t("eyebrow")}
           </span>
@@ -169,20 +169,20 @@ const Work = ({ params }: { params: Params }) => {
                     className={[
                       "absolute top-1.5 -left-[25px] h-2.5 w-2.5 rounded-full border transition-all duration-300",
                       active
-                        ? "scale-125 border-cyan bg-cyan shadow-[0_0_12px_rgba(34,211,238,0.8)]"
+                        ? "scale-125 border-accent bg-accent shadow-[0_0_12px_rgba(111,168,160,0.8)]"
                         : "border-ink-faint bg-void",
                     ].join(" ")}
                   />
                   <span
                     className={[
                       "block font-mono text-[13px] transition-colors duration-300",
-                      active ? "text-cyan" : "text-ink-faint hover:text-ink-dim",
+                      active ? "text-accent" : "text-ink-faint hover:text-ink-dim",
                     ].join(" ")}
                   >
                     {item.year}
                   </span>
                   {isInterlude(item) && (
-                    <span className="mt-1 block text-[11px] text-amber/80">
+                    <span className="mt-1 block text-[11px] text-sand/80">
                       ✦ {t("interlude")}
                     </span>
                   )}
@@ -217,7 +217,7 @@ const Work = ({ params }: { params: Params }) => {
                   <span
                     className={[
                       "pointer-events-none absolute -top-10 -right-4 font-mono text-[96px] font-extrabold opacity-[0.07] md:text-[128px]",
-                      interlude ? "text-amber" : "text-cyan",
+                      interlude ? "text-sand" : "text-accent",
                     ].join(" ")}
                   >
                     {String(index + 1).padStart(2, "0")}
@@ -228,14 +228,14 @@ const Work = ({ params }: { params: Params }) => {
                       className={[
                         "rounded-full px-3 py-1 font-mono text-[12px] tracking-wider",
                         interlude
-                          ? "bg-amber/10 text-amber"
-                          : "bg-cyan/10 text-cyan",
+                          ? "bg-sand/10 text-sand"
+                          : "bg-accent/10 text-accent",
                       ].join(" ")}
                     >
                       {item.year}
                     </span>
                     {interlude && (
-                      <span className="text-[12px] tracking-wider text-amber/80">
+                      <span className="text-[12px] tracking-wider text-sand/80">
                         ✦ {t("interlude")}
                       </span>
                     )}

@@ -56,6 +56,7 @@ const StarBackground = () => {
       geometry.setAttribute("color", new THREE.BufferAttribute(colorAttr, 3));
       const material = new THREE.PointsMaterial({
         size,
+        map: starTexture,
         vertexColors: true,
         transparent: true,
         opacity: 0.9,
@@ -66,14 +67,32 @@ const StarBackground = () => {
       return new THREE.Points(geometry, material);
     };
 
-    const WHITE = 0xdfe8ff;
-    const CYAN = 0x22d3ee;
-    const INDIGO = 0x818cf8;
-    const MAGENTA = 0xe879f9;
+    // 圆形粒子贴图：默认 Points 是方块，必须加 sprite 纹理才是星星
+    const makeStarTexture = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext("2d")!;
+      const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gradient.addColorStop(0, "rgba(255,255,255,1)");
+      gradient.addColorStop(0.25, "rgba(255,255,255,0.85)");
+      gradient.addColorStop(0.6, "rgba(255,255,255,0.2)");
+      gradient.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 64, 64);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      return texture;
+    };
+    const starTexture = makeStarTexture();
 
-    const far = makeStars(1600, 240, 0.35, [WHITE, WHITE, INDIGO]);
-    const mid = makeStars(600, 180, 0.6, [WHITE, CYAN, INDIGO]);
-    const near = makeStars(160, 140, 1.1, [CYAN, MAGENTA, WHITE, INDIGO]);
+    const WHITE = 0xd8dee8;
+    const TEAL = 0x6fa8a0;
+    const GRAY = 0x8a93a3;
+
+    const far = makeStars(1600, 240, 0.5, [WHITE, WHITE, GRAY]);
+    const mid = makeStars(600, 180, 0.85, [WHITE, GRAY, TEAL]);
+    const near = makeStars(140, 140, 1.5, [WHITE, WHITE, TEAL, GRAY]);
     scene.add(far, mid, near);
 
     const pointer = { x: 0, y: 0 };
@@ -128,6 +147,7 @@ const StarBackground = () => {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
       renderer.dispose();
+      starTexture.dispose();
       [far, mid, near].forEach((p) => {
         p.geometry.dispose();
         (p.material as THREE.Material).dispose();
@@ -143,7 +163,7 @@ const StarBackground = () => {
       className="fixed inset-0 -z-10 pointer-events-none"
       style={{
         background:
-          "radial-gradient(ellipse 120% 80% at 50% -10%, #0b1330 0%, #04060f 55%, #020308 100%)",
+          "radial-gradient(ellipse 120% 80% at 50% -10%, #0c1119 0%, #05070a 55%, #030407 100%)",
       }}
     />
   );

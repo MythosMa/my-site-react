@@ -46,7 +46,7 @@ const About = ({ params }: { params: Params }) => {
         className="pt-16 md:pt-20"
       >
         <div className="flex items-center gap-3">
-          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-cyan" />
+          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-accent" />
           <span className="font-mono text-[13px] tracking-[0.3em] text-ink-dim uppercase">
             {t("eyebrow")}
           </span>
@@ -67,7 +67,7 @@ const About = ({ params }: { params: Params }) => {
           {paragraphs.map((text, index) => (
             <p key={index}>
               {index === 0 && (
-                <span className="mr-2 font-mono text-cyan">{"// "}</span>
+                <span className="mr-2 font-mono text-accent">{"// "}</span>
               )}
               {text}
             </p>
@@ -97,7 +97,7 @@ const About = ({ params }: { params: Params }) => {
       {/* ============ 轨迹速览 ============ */}
       <section className="mt-20">
         <h2 className="flex items-center gap-3 text-[20px] font-bold text-ink">
-          <span className="h-4 w-[3px] rounded-full bg-gradient-to-b from-cyan to-aurora" />
+          <span className="h-4 w-[3px] rounded-full bg-gradient-to-b from-accent to-accent-bright/40" />
           {t("timelineTitle")}
         </h2>
         <div className="mt-8 border-l border-hairline pl-6">
@@ -110,8 +110,8 @@ const About = ({ params }: { params: Params }) => {
               transition={{ duration: 0.5, delay: index * 0.08, ease: easeOut }}
               className="relative mb-8 last:mb-0"
             >
-              <span className="absolute top-1.5 -left-[31px] h-2.5 w-2.5 rounded-full border border-cyan bg-void" />
-              <div className="font-mono text-[12px] tracking-wider text-cyan">
+              <span className="absolute top-1.5 -left-[31px] h-2.5 w-2.5 rounded-full border border-accent bg-void" />
+              <div className="font-mono text-[12px] tracking-wider text-accent">
                 {item.period}
               </div>
               <div className="mt-1 text-[15px] text-ink">{item.role}</div>
@@ -120,7 +120,7 @@ const About = ({ params }: { params: Params }) => {
         </div>
         <Link
           href={`/${lng}/work`}
-          className="mt-6 inline-block font-mono text-[13px] text-ink-dim transition-colors hover:text-cyan"
+          className="mt-6 inline-block font-mono text-[13px] text-ink-dim transition-colors hover:text-accent"
         >
           {t("timelineMore")} →
         </Link>
@@ -129,7 +129,7 @@ const About = ({ params }: { params: Params }) => {
       {/* ============ 彩蛋事实 ============ */}
       <section className="mt-20">
         <h2 className="flex items-center gap-3 text-[20px] font-bold text-ink">
-          <span className="h-4 w-[3px] rounded-full bg-gradient-to-b from-amber to-magenta" />
+          <span className="h-4 w-[3px] rounded-full bg-gradient-to-b from-sand to-sand/40" />
           {t("factsTitle")}
         </h2>
         <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2">
@@ -140,10 +140,10 @@ const About = ({ params }: { params: Params }) => {
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-40px" }}
               transition={{ duration: 0.55, delay: index * 0.08, ease: easeOut }}
-              className="glass-panel group rounded-2xl p-7 transition-all duration-300 hover:-translate-y-1 hover:border-amber/40"
+              className="glass-panel group rounded-2xl p-7 transition-all duration-300 hover:-translate-y-1 hover:border-sand/40"
             >
               <span className="text-[32px]">{fact.emoji}</span>
-              <h3 className="mt-4 text-[17px] font-bold text-ink transition-colors group-hover:text-amber">
+              <h3 className="mt-4 text-[17px] font-bold text-ink transition-colors group-hover:text-sand">
                 {fact.title}
               </h3>
               <p className="mt-2 text-[13px] leading-6 text-ink-dim">
@@ -167,7 +167,7 @@ const About = ({ params }: { params: Params }) => {
           className="pointer-events-none absolute inset-0 opacity-60"
           style={{
             background:
-              "radial-gradient(ellipse 60% 90% at 50% 110%, rgba(34,211,238,0.14), transparent 70%)",
+              "radial-gradient(ellipse 60% 90% at 50% 110%, rgba(111,168,160,0.14), transparent 70%)",
           }}
         />
         <h2 className="relative text-[26px] font-extrabold text-ink md:text-[32px]">
@@ -180,13 +180,13 @@ const About = ({ params }: { params: Params }) => {
           <Link
             href="https://github.com/MythosMa"
             target="_blank"
-            className="rounded-full bg-gradient-to-r from-cyan to-aurora px-7 py-3 text-[14px] font-semibold text-void transition-transform duration-300 hover:scale-105"
+            className="rounded-full bg-gradient-to-r from-accent to-accent-bright px-7 py-3 text-[14px] font-semibold text-void transition-transform duration-300 hover:scale-105"
           >
             GitHub
           </Link>
           <Link
             href="mailto:mythosmayuan@gmail.com"
-            className="glass-panel rounded-full px-7 py-3 text-[14px] font-medium text-ink transition-all duration-300 hover:border-cyan/60 hover:text-cyan"
+            className="glass-panel rounded-full px-7 py-3 text-[14px] font-medium text-ink transition-all duration-300 hover:border-accent/60 hover:text-accent"
           >
             {t("contact.email")}
           </Link>

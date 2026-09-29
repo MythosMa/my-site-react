@@ -5,19 +5,21 @@ import { useTranslation } from "@/app/i18n/client";
 
 import { languages } from "@/app/i18n/config";
 import { Dropdown, MenuProps } from "antd";
+import { usePathname, useRouter } from "next/navigation";
 
 import styles from "./index.module.scss";
 
 export default function LanguageSwitcher({ lng }: { lng: string }) {
-  const { t, i18n } = useTranslation(lng, "language");
+  const { t } = useTranslation(lng, "language");
+  const pathname = usePathname();
+  const router = useRouter();
 
-  const onSelectChange = (e: any) => {
-    if (languages.includes(e) && window && window.location.pathname) {
-      const pathArray = window.location.pathname.split("/");
-      if (pathArray.length >= 2 && languages.includes(pathArray[1])) {
-        pathArray[1] = e;
-        window.location.pathname = pathArray.join("/");
-      }
+  const onSelectChange = (lang: string) => {
+    if (!languages.includes(lang)) return;
+    const pathArray = pathname.split("/");
+    if (pathArray.length >= 2 && languages.includes(pathArray[1])) {
+      pathArray[1] = lang;
+      router.push(pathArray.join("/") || "/");
     }
   };
 
@@ -27,14 +29,7 @@ export default function LanguageSwitcher({ lng }: { lng: string }) {
       return {
         key: item,
         label: (
-          <div
-            className="flex items-center justify-center"
-            onClick={() => {
-              onSelectChange(item);
-            }}
-          >
-            {t(item)}
-          </div>
+          <span className="flex items-center justify-center">{t(item)}</span>
         ),
       };
     });
@@ -45,7 +40,7 @@ export default function LanguageSwitcher({ lng }: { lng: string }) {
         root: styles["custom-dropdown"],
         item: styles["custom-dropdown-item"],
       }}
-      menu={{ items: menuItems }}
+      menu={{ items: menuItems, onClick: ({ key }) => onSelectChange(key) }}
       getPopupContainer={(node) => node.parentNode as HTMLElement}
     >
       <div className="flex items-center cursor-pointer">
