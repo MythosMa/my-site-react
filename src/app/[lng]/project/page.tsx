@@ -21,19 +21,6 @@ import styles from "./index.module.scss";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
-/**
- * 本地兜底元数据：后端 sub-webs 接口补充 description/tags/group/icon 字段后，
- * 服务端数据优先，届时本映射与 locales 里 project.json 的 projects 段可删除
- * （详见 docs/redesign-log.md「服务端接管预留」）。
- */
-const PROJECT_META: Record<string, { group: string; icon: string }> = {
-  "Run Game": { group: "game", icon: "bolt" },
-  "Mess Game": { group: "game", icon: "sparkles" },
-  Tetris: { group: "game", icon: "grid" },
-  "A Star": { group: "algorithm", icon: "map" },
-  "Game of Life": { group: "algorithm", icon: "beaker" },
-};
-
 const ICONS = {
   bolt: BoltIcon,
   sparkles: SparklesIcon,
@@ -45,7 +32,7 @@ const ICONS = {
   transparentCube: CubeTransparentIcon,
 } as const;
 
-/** 后端新增项目时的兜底图标：按分组给一个，避免所有卡片长一样 */
+/** icon 为空或填了 ICONS 表以外的名字时按分组兜底，避免所有卡片长一样 */
 const GROUP_ICONS: Record<string, keyof typeof ICONS> = {
   game: "cube",
   algorithm: "cpu",
@@ -54,12 +41,10 @@ const GROUP_ICONS: Record<string, keyof typeof ICONS> = {
 
 const GROUP_ORDER = ["game", "algorithm", "other"] as const;
 
-const resolveGroup = (item: SubWebDto) =>
-  item.group ?? PROJECT_META[item.name]?.group ?? "other";
+const resolveGroup = (item: SubWebDto) => item.group ?? "other";
 
 const resolveIcon = (item: SubWebDto) => {
-  const key =
-    item.icon ?? PROJECT_META[item.name]?.icon ?? GROUP_ICONS[resolveGroup(item)];
+  const key = item.icon ?? GROUP_ICONS[resolveGroup(item)];
   return ICONS[key as keyof typeof ICONS] ?? CubeIcon;
 };
 
@@ -113,16 +98,9 @@ const Project = ({ params }: { params: Params }) => {
 
   const renderCard = (item: SubWebDto, index: number) => {
     const Icon = resolveIcon(item);
-    // 服务端字段优先，缺省回落到本地 i18n 文案
-    const description =
-      item.description ?? t(`projects.${item.name}.description`);
-    const tags =
-      item.tags ??
-      ((t(`projects.${item.name}.tags`, {
-        returnObjects: true,
-        defaultValue: "",
-      }) as string[]) ||
-        []);
+    // 文案与标签完全由服务端提供，库里为空就留空，不再回落到 i18n
+    const description = item.description ?? "";
+    const tags = item.tags ?? [];
 
     return (
       <motion.div

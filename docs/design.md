@@ -54,7 +54,7 @@
 理由：emoji 在不同系统上字形差异极大、色彩饱和度高，会破坏单色系配色，也显得不像工程师的作品。线性图标是单色描边，可以直接吃 `text-ink-faint` / `text-accent` / `text-sand` 这些语义色，hover 变色也自然。
 
 - 尺寸统一 `h-7 w-7`（28px），卡片内左上角，默认 `ink-faint`，hover 变强调色。
-- **Project 页**：每个项目一个专属图标（`PROJECT_META` 里的 `icon` 字段 → `ICONS` 表）。后端未登记的新项目按分组兜底（game=Cube、algorithm=CpuChip、other=CubeTransparent），保证不会所有卡片长一样。
+- **Project 页**：每个项目一个专属图标，图标名存在 `sub_web.icon` 列里，由接口返回后查 `ICONS` 表拿到组件。库里留空或填了表外的名字时按分组兜底（game=Cube、algorithm=CpuChip、other=CubeTransparent），保证不会所有卡片长一样。
 - **About 页彩蛋**：日本=GlobeAsiaAustralia、讲师=AcademicCap、Rust 后端=ServerStack、游戏=PuzzlePiece，配色用 `sand`（该区块的暖色例外）。
 - 图标属于**表现层**，不进 i18n 文案；`locales/*/about.json` 里原来的 `facts.N.emoji` 已删除。
 
@@ -96,7 +96,8 @@
 
 ### Project（`/[lng]/project`）
 - 按领域分组：小游戏 / 算法可视化 / 其他。图标策略见 §2.4（每个项目一个专属线性图标）。
-- **服务端接管预留**：`SubWebDto` 已扩展可选字段 `description` / `tags` / `group` / `icon`。后端 `sub-webs` 接口返回这些字段后前端自动优先使用；届时可删除 `PROJECT_META` 映射与 `locales/*/project.json` 里的 `projects` 段（当前本地文案是 AI 初稿，仅作兜底）。`icon` 传字符串图标名，可选值见 project 页的 `ICONS` 表。
+- **文案与元数据全部来自服务端**（2026-09-29 完成接管）：`sub_web` 表的 `description` / `tags`(JSON) / `group_name` / `icon` 四列由 `sub-webs` 接口返回，前端不再有任何本地兜底映射。`group_name` 用 ENUM 约束为 `game/algorithm/other`——分组是精确字符串匹配渲染的，写错值会让那张卡片**整张消失**，所以约束建在库上而不是靠人工小心。`icon` 是字符串图标名，可选值见 project 页的 `ICONS` 表；填了表外的名字或留空则按分组兜底（game=Cube、algorithm=CpuChip、other=CubeTransparent）。
+- **项目描述只有中文**：库里单列存储，所以 `/en/project` 的卡片内容也是中文，页面骨架（标题、分组名、Play now）仍是英文。这是刻意取舍——5 张卡片不值得为它维护双语列。
 - 卡片：线性图标 + 编号 + 标题 + 一句话介绍 + 技术标签 + 鼠标跟随聚光灯（`SpotlightCard`，radial-gradient 跟随 `--mx/--my`）。
 
 ### About（`/[lng]/about`）

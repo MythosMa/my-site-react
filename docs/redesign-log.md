@@ -90,7 +90,8 @@
 3. ~~`request.ts` 里的 token/401 登录逻辑是死代码~~ → 已在 v3 清理（见 §7）。
 4. 上线流程沿用 `.docker/deploy.sh`（未改动）。合并路径建议：`redesign/ai-era-2026` → `develop` 验证 → `master`。
 5. Work 页后端数据里最后一段写的是"2023.08 – 2026.04｜先汇智能"，如果仍在职，记得更新 Rust 后端数据库里的这条记录（前端无需改）。
-6. 后端接管 Project 文案（description/tags/group）后，删掉前端兜底：`project/page.tsx` 的 `PROJECT_META` + `locales/*/project.json` 的 `projects` 段。
+6. ~~后端接管 Project 文案（description/tags/group）后，删掉前端兜底~~ → 已在 v6 完成（见 §10）。
+7. `work` 表前两段的 `year` 字段与正文日期不一致（标签 `2012-2015` 对应正文 `2011.12 – 2014.04｜华益天信`，标签 `2015-2016` 对应正文 `2014.05 – 2015.03｜翡翠教育`）。页面上 pill 和它下面的 h3 紧挨着，读者能直接看到矛盾。改数据库即可，前端无需动。
 
 ## 5. 回滚方式
 
@@ -157,3 +158,23 @@ git checkout develop   # 即回到改造前状态
 4. 该踩坑规则已写入 `docs/design.md` §2.5（无层级 CSS 的两个来源：自己的 `globals.css` 与第三方 `github-markdown-css`）。
 
 验证：`eslint src` 0 问题、`tsc --noEmit` 通过、`pnpm build` 15 条路由全绿。
+
+## 10. v6 修订（2026-09-29，Project 数据服务端接管完成）
+
+`sub_web` 表从 3 列扩到 7 列，Project 页的文案与元数据不再有任何前端兜底。
+
+1. **表结构**（DBeaver 手工维护，后端仓库无 migrations 目录）：新增 `description TEXT`、`tags JSON`、`group_name ENUM('game','algorithm','other')`、`icon VARCHAR(32)`，全部可空。
+   - `tags` 用 JSON 而不是逗号分隔的 VARCHAR：MySQL 没有数组类型，JSON 列能校验合法性，Rust 侧也能直接反序列化成 `Vec<String>`。
+   - `group_name` 不叫 `group`：`GROUP` 是 MySQL 保留字。用 ENUM 而不是 VARCHAR，因为前端分组是**精确字符串匹配**渲染的（`GROUP_ORDER.map` + `filter`），值写错的项目卡片会静默消失，ENUM 在写入阶段就拦住。
+   - `icon` 存字符串图标名而非组件，可选值见 project 页 `ICONS` 表；表外的名字或空值按分组兜底。
+2. **Rust 后端**（`~/workroom/rust/my-site-server-rust`，分支 `main`）：
+   - `models/sub_web.rs` 新增四个 `Option` 字段，全部带 `skip_serializing_if = "Option::is_none"`，NULL 时字段不出现在 JSON 里。
+   - `tags` 必须写成 `Option<Json<Vec<String>>>`——MySQL JSON 列**不能**直接映射 `Vec<String>`，要包 `sqlx::types::Json`；它是 `#[serde(transparent)]`，出参仍是纯数组。
+   - `group` 字段用双 rename：`#[sqlx(rename = "group_name")]` 对上列名，`#[serde(rename = "group")]` 对上 `SubWebDto.group`。
+   - `api/sub_web.rs` 的 SELECT 是显式列名，四个新列都得补进去（`FromRow` 按名匹配，少一列就运行时报错）。
+   - **`Cargo.toml` 不用改**：一开始以为要给 sqlx 加 `json` feature，实测发现 sqlx 的 `default = ["any","macros","migrate","json"]` 本来就带，删掉显式声明照样编译通过。
+3. **前端清理**：删掉 `project/page.tsx` 的 `PROJECT_META` 整张映射，`resolveGroup` 简化为 `item.group ?? "other"`，`resolveIcon` 简化为 `item.icon ?? GROUP_ICONS[...]`；`locales/{cn,en}/project.json` 的 `projects` 段（5 个项目 × 2 语言的 description/tags）整体删除。`GROUP_ICONS` 和 `ICONS` 保留，它们是 icon 的兜底与查表，不是文案兜底。
+4. **语言取舍**：`description` / `tags` 库里单列存储，所以 `/en/project` 的卡片内容是中文，页面骨架仍走 locales 是英文。用户明确选择"只保留中文"，不拆双语列。
+5. **本地联调链路**：后端 `RUN_ENV=development cargo run` 起在 :8001（`config.rs` 靠 `RUN_ENV` 决定加载哪个 `.env.*`）；前端 `.env.development` 的 `NEXT_PUBLIC_BASE_URL` 指向 `http://localhost:8001`，请求路径是 `/dev-api/xxx` → 307 补 lng 前缀 → `/{lng}/dev-api/xxx` → `next.config.mjs` 的 rewrite → :8001。注意 `.env.development` **在版本库里**（`.gitignore` 没排除），联调完要改回线上地址再提交。
+
+验证：本地库 + 本地后端 + 本地前端全链路实测，`/sub-webs` 返回 5 条记录四字段齐全；`/cn/project` 与 `/en/project` 各 5 张卡，分组正确（小游戏 3 / 算法可视化 2），5 个图标 path 互不相同且都不是 `GROUP_ICONS` 的兜底图标（证明 `item.icon` 真的在驱动渲染），无 i18n key 泄漏，`scrollWidth === innerWidth`；`/cn/home` 的项目入口 5 条正常（它只用 `id/name/url`，不受影响）；`/cn/work` 6 段、v5 修的 32px 间距未被破坏；控制台无报错。`eslint src` 0 问题、`tsc --noEmit` 通过、`pnpm build` 15 条路由全绿。
