@@ -141,7 +141,7 @@ git checkout develop   # 即回到改造前状态
 用户反馈：footer 间距偏紧、项目图标不该按分组重复、About 彩蛋还在用 emoji。
 
 1. **根因不只是 footer**：`globals.css` 里的自定义类没写进 `@layer`，无层级 CSS 优先级高于所有 layer，导致 Tailwind 工具类被静默盖掉——footer 的 `py-10`、各页的 `pb-16`、home 的 `py-20`、header 的 `border-x-0 border-t-0`、卡片的 `hover:border-accent/50` 写了但全都没生效。处理：`html/body/:root/滚动条` 归入 `@layer base`，`.text-gradient` / `.glass-panel` / `.hairline-bottom` / `.section-shell` 归入 `@layer components`；`.section-shell` 的 `padding: 0 16px` 改成 `padding-inline`，纵向留白完全交给工具类。`.frontend-slider .slick-*` 刻意留在 layer 外（它要盖的是 slick-carousel 的无层级 CSS）。
-2. **footer 间距**：`py-12 md:py-14`（原 `py-10` 且不生效）、社交链接 `gap-5 md:gap-8`、备案行 `gap-3 md:gap-8`、上边距 `mt-10 md:mt-16`。移动端实测内边距 48px、footer 高 273px。
+2. **footer 间距**：内边距 `py-8 md:py-10`（原 `py-10` 且不生效，实际为 0）、社交链接 `gap-5 md:gap-8`、备案行 `gap-3 md:gap-8`、上边距 `mt-8 md:mt-12`。移动端实测：边框线以上留白 96px（与修复前观感一致），footer 内部上下各 32px，整体高 241px。注意各页容器自带 `pb-16`，调 footer 上边距时要把它算进去。
 3. **项目图标去重**：由"按分组一个图标"改为"每个项目一个专属图标"——Run Game=Bolt、Mess Game=Sparkles、Tetris=Squares2X2、A Star=Map、Game of Life=Beaker；后端将来新增的项目按分组兜底（game=Cube、algorithm=CpuChip、other=CubeTransparent）。图标改为字符串名 → `ICONS` 表查组件，因此 `SubWebDto` 再预留一个 `icon?: string` 字段，服务端可直接指定。
 4. **About 彩蛋去 emoji**：4 张卡改用 heroicons 线性图标（GlobeAsiaAustralia / AcademicCap / ServerStack / PuzzlePiece），统一 `h-7 w-7`，颜色用该区块的 sand（默认 70% 透明度，hover 满色）。`locales/{cn,en}/about.json` 里的 `facts.N.emoji` 字段已删除——图标属于表现层，不进文案。
 
