@@ -107,7 +107,7 @@ export const request = async <T = unknown>(
   }
 ): Promise<T> => {
   try {
-    return await instance.request<unknown, T>(config);
+    return (await instance.request(config)) as T;
   } catch (error: unknown) {
     const msg = error ? (error as Error).message : "未知错误";
     if (config.errorMessage === "info") {

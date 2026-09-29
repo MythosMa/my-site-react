@@ -4,6 +4,7 @@ import "@/assets/styles.scss";
 import { languages } from "@/app/i18n/config";
 import { AntdProviders } from "@/app/providers/antdProvider";
 import { MobxProviders } from "@/app/providers/mobxProvider";
+import { ClientCookiesProvider } from "@/app/providers/cookiesProvider";
 
 import Header from "@/components/header";
 import Footer from "@/components/footer";
@@ -35,6 +36,7 @@ export default async function RootLayout({
   return (
     <html lang={lng || "cn"}>
       <body>
+        <ClientCookiesProvider>
         <StarBackground />
         <MobxProviders>
           <AntdProviders>
@@ -65,6 +67,7 @@ export default async function RootLayout({
             </div>
           </AntdProviders>
         </MobxProviders>
+        </ClientCookiesProvider>
       </body>
     </html>
   );
