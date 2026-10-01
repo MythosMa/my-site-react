@@ -92,6 +92,7 @@
 5. Work 页后端数据里最后一段写的是"2023.08 – 2026.04｜先汇智能"，如果仍在职，记得更新 Rust 后端数据库里的这条记录（前端无需改）。
 6. ~~后端接管 Project 文案（description/tags/group）后，删掉前端兜底~~ → 已在 v6 完成（见 §10）。
 7. ~~`work` 表的 `year` 与正文日期不一致~~ → 2026-09-29 已修（本地与生产同步核对过 `/works`，翡翠教育那条已从 `2014-2016` 改成 `2014-2015`）。唯一保留的差异是 `year = '2012-2014'` 对应正文 `2011.12 – 2014.04`，起始差一个月，四舍五入到 2012 可接受，不再改。
+8. v7 之后要在 DBeaver 执行一次 `sub_web.icon` 的值迁移（`grid` → `squares-2x2`）并重写该列注释，否则 Tetris 那张卡一直是兜底的 cube（见 §11.6）。
 
 ## 5. 回滚方式
 
@@ -178,3 +179,16 @@ git checkout develop   # 即回到改造前状态
 5. **本地联调链路**：后端 `RUN_ENV=development cargo run` 起在 :8001（`config.rs` 靠 `RUN_ENV` 决定加载哪个 `.env.*`）；前端 `.env.development` 的 `NEXT_PUBLIC_BASE_URL` 指向 `http://localhost:8001`，请求路径是 `/dev-api/xxx` → 307 补 lng 前缀 → `/{lng}/dev-api/xxx` → `next.config.mjs` 的 rewrite → :8001。注意 `.env.development` **在版本库里**（`.gitignore` 没排除），联调完要改回线上地址再提交。
 
 验证：本地库 + 本地后端 + 本地前端全链路实测，`/sub-webs` 返回 5 条记录四字段齐全；`/cn/project` 与 `/en/project` 各 5 张卡，分组正确（小游戏 3 / 算法可视化 2），5 个图标 path 互不相同且都不是 `GROUP_ICONS` 的兜底图标（证明 `item.icon` 真的在驱动渲染），无 i18n key 泄漏，`scrollWidth === innerWidth`；`/cn/home` 的项目入口 5 条正常（它只用 `id/name/url`，不受影响）；`/cn/work` 6 段、v5 修的 32px 间距未被破坏；控制台无报错。`eslint src` 0 问题、`tsc --noEmit` 通过、`pnpm build` 15 条路由全绿。
+
+## 11. v7 修订（2026-10-01，图标改为数据库全权决定）
+
+用户指出 v6 的设计不自洽：`icon` 虽然由服务端返回，但前端只认硬编码的 8 个别名，**新增项目想换个图标仍然必须发一次前端版本**。
+
+1. **旧别名与 heroicons 官方名对不上**：`grid` 其实是 `squares-2x2`、`transparentCube` 是 `cube-transparent`、`cpu` 是 `cpu-chip`。别名是自己起的，导致"去官网抄个名字填库"这条最自然的路走不通。
+2. **改法**：新建 `src/components/heroIcon/index.tsx`，`import * as heroicons from "@heroicons/react/24/outline"` 全量注册 324 个图标，key 是由组件名转出的官方 kebab 名；`project/page.tsx` 删掉 8 个 import 和整张 `ICONS` 表（v6 §10.3 说保留的那张表，这里删掉了），改用 `next/dynamic(..., { ssr: false })` 懒加载 `<HeroIcon name={...} />`。此后数据库填任何 heroicons 名字都直接生效。
+3. **命名转换是逐一对齐过的，不是想当然**：四条正则（acronym 边界 / 小写→大写 / 小写→数字 / 数字→大写且后接小写）。用 GitHub API 拉 heroicons 仓库 `src/24/outline` 的 324 个官方 svg 文件名做全量比对，**324/324 一致、零例外、零硬编码覆盖**。带数字的 18 个名字是唯一的坑：`H1Icon → h1` 不拆而 `Bars2Icon → bars-2` 要拆，`Squares2X2Icon → squares-2x2` 而 `Square3Stack3DIcon → square-3-stack-3d`——第一版规则在这 18 个里错了 13 个。
+4. **分块代价实测**：全量注册让 tree-shaking 失效，所以必须靠 `next/dynamic` 隔离。构建产物里图标 chunk 是 `1k-65m7m6u062.js`，raw 209KB / **gzip 29KB**（332 个 `d:"` 属性），`grep -rl` 查引用结果**只有 `[lng]/project/page/react-loadable-manifest.json`**，其它页面不受影响；`HeroIcon` 自己的 wrapper chunk 仅 8.3KB。
+5. **失败可见性**：图标名写错时页面不报错（长得和兜底一样），所以组件里加了开发环境 `console.warn`；生产环境仍回落 `cube`，不破版。
+6. **遗留的数据库改动**：`icon = 'grid'`（Tetris，id=4）不在官方名单内，要改成 `squares-2x2`；`cpu` / `transparentCube` 库里没有（只是旧前端兜底键），前端 `GROUP_ICONS` 已换成 `cube` / `cpu-chip` / `cube-transparent`。列注释也要重写，否则下次没人知道该填什么。
+
+验证：`eslint src` 0 问题、`tsc --noEmit` 通过、`pnpm build` 15 条路由全绿。浏览器实测 `/cn/project`：5 张卡的 svg 均为 `viewBox="0 0 24 24"`、`fill:none`、`stroke:rgb(93,102,115)`、28px；bolt / sparkles / map / beaker 四个 path 与官方一致，Tetris 因库里仍是 `grid` 回落成 cube，控制台如期打出 `[HeroIcon] 未知的图标名 "grid"`（StrictMode 双渲染，两条）。抽查 `puzzle-piece` / `rocket-launch` / `wrench-screwdriver` / `h1` / `square-3-stack-3d` 全部命中；`gamepad`（heroicons 根本没这个图标）与乱填的名字正确未命中。

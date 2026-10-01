@@ -2,17 +2,8 @@
 
 import { useEffect, useRef, use } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
-import {
-  BeakerIcon,
-  BoltIcon,
-  CpuChipIcon,
-  CubeIcon,
-  CubeTransparentIcon,
-  MapIcon,
-  SparklesIcon,
-  Squares2X2Icon,
-} from "@heroicons/react/24/outline";
 import { useTranslation } from "@/app/i18n/client";
 import { getSubWebApi, SubWebDto } from "@/api/subWeb";
 import { useRequest } from "@/hooks/useRequest";
@@ -21,32 +12,25 @@ import styles from "./index.module.scss";
 
 const easeOut = [0.22, 1, 0.36, 1] as const;
 
-const ICONS = {
-  bolt: BoltIcon,
-  sparkles: SparklesIcon,
-  grid: Squares2X2Icon,
-  map: MapIcon,
-  beaker: BeakerIcon,
-  cube: CubeIcon,
-  cpu: CpuChipIcon,
-  transparentCube: CubeTransparentIcon,
-} as const;
+// 324 个 heroicons 全量注册在 HeroIcon 里，拆成单独 chunk 只在本页加载
+const HeroIcon = dynamic(() => import("@/components/heroIcon"), {
+  ssr: false,
+  loading: () => <span className="block h-7 w-7" />,
+});
 
-/** icon 为空或填了 ICONS 表以外的名字时按分组兜底，避免所有卡片长一样 */
-const GROUP_ICONS: Record<string, keyof typeof ICONS> = {
+/** 库里 icon 为空时按分组兜底，值是 heroicons 官网的 kebab 名 */
+const GROUP_ICONS: Record<string, string> = {
   game: "cube",
-  algorithm: "cpu",
-  other: "transparentCube",
+  algorithm: "cpu-chip",
+  other: "cube-transparent",
 };
 
 const GROUP_ORDER = ["game", "algorithm", "other"] as const;
 
 const resolveGroup = (item: SubWebDto) => item.group ?? "other";
 
-const resolveIcon = (item: SubWebDto) => {
-  const key = item.icon ?? GROUP_ICONS[resolveGroup(item)];
-  return ICONS[key as keyof typeof ICONS] ?? CubeIcon;
-};
+const resolveIconName = (item: SubWebDto) =>
+  item.icon || GROUP_ICONS[resolveGroup(item)] || "cube";
 
 const toAbsolute = (url: string) => {
   if (/^https?:\/\//.test(url)) return url;
@@ -97,7 +81,7 @@ const Project = ({ params }: { params: Params }) => {
   }, [fetchData]);
 
   const renderCard = (item: SubWebDto, index: number) => {
-    const Icon = resolveIcon(item);
+    const iconName = resolveIconName(item);
     // 文案与标签完全由服务端提供，库里为空就留空，不再回落到 i18n
     const description = item.description ?? "";
     const tags = item.tags ?? [];
@@ -118,7 +102,7 @@ const Project = ({ params }: { params: Params }) => {
           <SpotlightCard className="glass-panel group flex h-full flex-col rounded-2xl p-7 transition-all duration-300 hover:-translate-y-1.5">
             <div className="flex items-start justify-between">
               <span className="text-ink-faint transition-colors duration-300 group-hover:text-accent">
-                <Icon className="h-7 w-7" />
+                <HeroIcon name={iconName} className="h-7 w-7" />
               </span>
               <span className="font-mono text-[11px] text-ink-faint transition-colors group-hover:text-accent">
                 {String(index + 1).padStart(2, "0")}
