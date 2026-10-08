@@ -1,30 +1,29 @@
 {
-  "eyebrow": "CODE CHALLENGES",
-  "title": "Frontend Code Challenges",
-  "tip": "Here you'll find various frontend page effects. Complete the code to win the challenge!",
+  "title": "Frontend effects",
+  "tip": "A few small effects written in plain CSS and JavaScript. Hover or click them to see how they move; the techniques are listed underneath.",
   "twitter-heart": {
-    "title": "Twitter Like Animation",
+    "title": "Twitter like animation",
     "description": {
-      "1": "How keyframes CSS property works",
-      "2": "How to manipulate and create HTML animation elements",
-      "3": "How to combine JavaScript, HTML, and CSS",
-      "4": "Click on the icon above to see the effect"
+      "1": "How CSS keyframes work",
+      "2": "How to build and drive animated HTML elements",
+      "3": "How JavaScript, HTML and CSS fit together",
+      "4": "Click the icon above to see it"
     }
   },
   "light-button": {
-    "title": "Light Effect Button",
+    "title": "Light effect button",
     "description": {
-      "1": "CSS Custom Properties",
-      "2": "CSS Calculated Properties",
-      "3": "Hover over the button to see the effect"
+      "1": "CSS custom properties",
+      "2": "CSS calc()",
+      "3": "Hover the button to see it"
     }
   },
   "square-loading": {
-    "title": "Square Loading Animation",
+    "title": "Square loading animation",
     "description": {
-      "1": "Basics of CSS Animations",
-      "2": "Implementing loading animations with pure CSS",
-      "3": "Hover to see the animation change"
+      "1": "CSS animation basics",
+      "2": "A loader in pure CSS",
+      "3": "Hover to change the animation"
     }
   }
 }

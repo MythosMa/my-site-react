@@ -1,13 +1,13 @@
 "use client";
 
-import { useTranslation } from "@/app/i18n/client";
-
 import Link from "next/link";
-import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion, useScroll, useReducedMotion } from "framer-motion";
 
+import { useTranslation } from "@/app/i18n/client";
 import LanguageSwitcher from "@/components/languageSwitcher";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 const NAV_ITEMS = [
   { key: "home", href: "home" },
@@ -20,62 +20,66 @@ const NAV_ITEMS = [
 const Header = ({ lng }: { lng: string }) => {
   const { t } = useTranslation(lng, "header");
   const pathname = usePathname();
+  const reduce = useReducedMotion();
   const currentPage = pathname.split("/")[2] || "home";
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const { scrollYProgress } = useScroll();
 
   return (
-    <motion.header
-      initial={{ y: -72, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-      className={[
-        "sticky top-0 z-50 w-full transition-all duration-300",
-        scrolled
-          ? "glass-panel border-x-0 border-t-0 shadow-[0_8px_32px_rgba(0,0,0,0.4)]"
-          : "bg-transparent",
-      ].join(" ")}
-    >
-      <div className="section-shell flex h-16 flex-row items-center">
+    <header className="sticky top-0 z-50 border-b border-hairline bg-void/85 backdrop-blur-[2px]">
+      <div className="section-shell flex h-[58px] items-center gap-8">
         <Link
           href={`/${lng}/home`}
-          className="group flex items-baseline text-[18px] font-bold tracking-wide text-ink"
+          className="group shrink-0 font-display text-[16px] leading-none font-black tracking-[0.02em] text-ink uppercase"
         >
-          <span className="text-gradient">MYTHOS</span>
-          <span className="ml-1.5 text-ink-dim transition-colors group-hover:text-accent">
-            MA
-          </span>
+          Mythos&nbsp;Ma
+          <span
+            aria-hidden
+            className="mt-1.5 block h-px w-full origin-left scale-x-0 bg-signal transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-x-100"
+          />
         </Link>
 
-        <nav className="ml-auto hidden items-center gap-1 md:flex">
-          {NAV_ITEMS.map((item) => {
+        {/* 桌面导航：下划线用 layoutId 在条目之间滑动；未选中项 hover 时是点线 */}
+        <nav className="ml-auto hidden items-stretch self-stretch md:flex">
+          {NAV_ITEMS.map((item, index) => {
             const isCurrent = currentPage === item.key;
             return (
               <Link
                 key={item.key}
                 href={`/${lng}/${item.href}`}
-                className="relative px-4 py-2 text-[14px]"
+                aria-current={isCurrent ? "page" : undefined}
+                className="group relative flex items-center gap-2 self-stretch px-4 first:pl-0"
               >
                 <span
-                  className={
+                  className={[
+                    "font-mono text-[10px] transition-colors duration-300",
                     isCurrent
-                      ? "font-medium text-ink"
-                      : "text-ink-dim transition-colors hover:text-ink"
-                  }
+                      ? "text-signal"
+                      : "text-ink-faint group-hover:text-ink-dim",
+                  ].join(" ")}
+                >
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span
+                  className={[
+                    "text-[13px] transition-colors duration-300",
+                    isCurrent
+                      ? "text-ink"
+                      : "text-ink-dim group-hover:text-ink",
+                  ].join(" ")}
                 >
                   {t(item.key)}
                 </span>
-                {isCurrent && (
+                {isCurrent ? (
                   <motion.span
-                    layoutId="nav-active"
-                    className="absolute inset-x-3 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-accent to-accent-bright"
-                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
+                    aria-hidden
+                    layoutId={reduce ? undefined : "nav-underline"}
+                    transition={{ duration: 0.45, ease: EASE }}
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-signal"
+                  />
+                ) : (
+                  <span
+                    aria-hidden
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-0 border-b border-dotted border-ink-faint opacity-0 transition-opacity duration-300 group-hover:opacity-100"
                   />
                 )}
               </Link>
@@ -83,32 +87,56 @@ const Header = ({ lng }: { lng: string }) => {
           })}
         </nav>
 
-        <div className="ml-auto flex items-center text-ink-dim md:ml-6">
+        <div className="ml-auto flex items-center border-l border-hairline pl-4 md:ml-0 md:pl-5">
           <LanguageSwitcher lng={lng} />
         </div>
       </div>
 
-      {/* 移动端：横向滚动导航 */}
-      <nav className="flex gap-1 overflow-x-auto px-4 pb-2.5 md:hidden">
-        {NAV_ITEMS.map((item) => {
+      {/* 移动端：横向滚动导航，选中项用实线底边 */}
+      <nav className="flex gap-5 overflow-x-auto border-t border-hairline-soft px-5 md:hidden">
+        {NAV_ITEMS.map((item, index) => {
           const isCurrent = currentPage === item.key;
           return (
             <Link
               key={item.key}
               href={`/${lng}/${item.href}`}
-              className={[
-                "shrink-0 rounded-full px-3.5 py-1.5 text-[13px] transition-colors",
-                isCurrent
-                  ? "bg-accent/10 font-medium text-accent"
-                  : "text-ink-dim hover:text-ink",
-              ].join(" ")}
+              aria-current={isCurrent ? "page" : undefined}
+              className="flex shrink-0 items-center gap-1.5 border-b py-2.5 transition-colors duration-300"
+              style={{
+                borderStyle: isCurrent ? "solid" : "dotted",
+                borderColor: isCurrent
+                  ? "var(--color-signal)"
+                  : "transparent",
+              }}
             >
-              {t(item.key)}
+              <span
+                className={[
+                  "font-mono text-[10px]",
+                  isCurrent ? "text-signal" : "text-ink-faint",
+                ].join(" ")}
+              >
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span
+                className={[
+                  "text-[13px] whitespace-nowrap",
+                  isCurrent ? "text-ink" : "text-ink-dim",
+                ].join(" ")}
+              >
+                {t(item.key)}
+              </span>
             </Link>
           );
         })}
       </nav>
-    </motion.header>
+
+      {/* 阅读进度：直接映射 scrollYProgress，不是自主动画，减少动效下也保留 */}
+      <motion.div
+        aria-hidden
+        style={{ scaleX: scrollYProgress }}
+        className="absolute inset-x-0 -bottom-px h-px origin-left bg-signal/70"
+      />
+    </header>
   );
 };
 

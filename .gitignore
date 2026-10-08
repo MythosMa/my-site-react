@@ -20,6 +20,10 @@
 .DS_Store
 *.pem
 
+# finesse 技能的构建轮换记忆与设计简报（本机用，不进版本库）
+.finesse/
+.workbench/
+
 # debug
 npm-debug.log*
 yarn-debug.log*

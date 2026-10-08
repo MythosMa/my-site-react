@@ -1,70 +1,152 @@
+/* Work 页简历正文的暗色适配。
+   这份文件刻意不进 @layer：github-markdown-css 自己是无层级的，
+   进 layer 就会被它盖掉。同理，Tailwind 工具类挂在 .markdown-body 上也会失效，
+   所以字号/行高/间距全部写在这里，用双类名提权。 */
+
 .markdown-body {
     --bgColor-default: unset !important;
     --fgColor-default: white !important;
 }
 
-/* Work 页章节卡片内的 Markdown 暗色主题适配 */
 .work-markdown.markdown-body {
     background: transparent;
-    color: #c3cddb;
+    color: var(--color-ink-dim);
+    font-family: var(--font-display);
     font-size: 14px;
-    /* github-markdown-css 是无层级样式，Tailwind 的 leading-* 在这里会被它的
-       .markdown-body{line-height:1.5} 盖掉，所以行高只能在同层级用双类名提权写死 */
-    line-height: 1.75;
+    line-height: 1.8;
 
     h2 {
-        color: #e8ecf4;
-        font-size: 22px;
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 800;
         border-bottom: none;
         margin-top: 8px;
     }
 
     h3 {
-        color: #94a3b8;
-        font-size: 15px;
-        border-bottom: none;
-        margin-top: 16px;
+        color: var(--color-ink-faint);
         font-family: var(--font-mono);
-        letter-spacing: 0.02em;
+        font-size: 13px;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        border-bottom: none;
+        margin-top: 18px;
     }
 
     strong {
-        color: #e8ecf4;
+        color: var(--color-ink);
+        font-weight: 700;
     }
 
     a {
-        color: #6fa8a0;
+        color: var(--color-signal);
+        text-decoration: none;
+        border-bottom: 1px dotted var(--color-signal-dim);
+
+        &:hover {
+            border-bottom-style: solid;
+        }
     }
 
     hr {
         height: 1px;
-        background: linear-gradient(to right,
-                transparent,
-                rgba(148, 163, 184, 0.3),
-                transparent);
-        margin: 24px 0;
+        border: 0;
+        background: var(--color-hairline);
+        margin: 26px 0;
     }
 
-    ul {
-        list-style: none;
+    ul,
+    ol {
         padding-left: 0;
+        list-style: none;
+    }
 
-        li {
-            position: relative;
-            padding-left: 20px;
-            margin-bottom: 8px;
+    ul li,
+    ol li {
+        position: relative;
+        padding-left: 18px;
+        margin-bottom: 7px;
+    }
 
-            &::before {
-                content: "▸";
-                position: absolute;
-                left: 0;
-                color: #6fa8a0;
-            }
-        }
+    /* 无序列表的记号用方点，不用三角/圆点：跟全站的直角语法一致 */
+    ul li::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 0.72em;
+        width: 4px;
+        height: 4px;
+        background: var(--color-ink-faint);
+    }
+
+    ol {
+        counter-reset: atlas-ol;
+    }
+
+    ol li {
+        counter-increment: atlas-ol;
+    }
+
+    ol li::before {
+        content: counter(atlas-ol, decimal-leading-zero);
+        position: absolute;
+        left: 0;
+        top: 0.1em;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        color: var(--color-ink-faint);
+    }
+
+    blockquote {
+        padding: 0 0 0 14px;
+        border-left: 1px dashed var(--color-hairline);
+        color: var(--color-ink-faint);
+        margin: 18px 0;
     }
 
     code {
-        background: rgba(111,168,160, 0.08);
-        color: #6fa8a0;
+        background: rgba(127, 168, 196, 0.08);
+        color: var(--color-signal);
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        border-radius: 0;
+    }
+
+    pre {
+        background: var(--color-abyss);
+        border: 1px solid var(--color-hairline);
+        border-radius: 0;
+
+        code {
+            background: transparent;
+            color: var(--color-ink-dim);
+        }
+    }
+
+    table {
+        border-collapse: collapse;
+
+        th,
+        td {
+            border: 1px solid var(--color-hairline);
+        }
+
+        th {
+            background: var(--color-surface-2);
+            color: var(--color-ink);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            font-weight: 400;
+        }
+
+        tr {
+            background: transparent;
+            border-top: 1px solid var(--color-hairline);
+        }
+
+        tr:nth-child(2n) {
+            background: rgba(15, 21, 32, 0.5);
+        }
     }
 }

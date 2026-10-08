@@ -1,19 +1,19 @@
 "use client";
 
-import { useTranslation } from "@/app/i18n/client";
+import React, { use, useSyncExternalStore } from "react";
 import Slider from "react-slick";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import { motion, useReducedMotion } from "framer-motion";
 
-import { motion } from "framer-motion";
-import styles from "./page.module.scss";
-
+import { useTranslation } from "@/app/i18n/client";
+import { Params } from "@/types/common";
 import SlickItem from "./components/slick-item";
 import TiwtterHeart from "./twitter-heart";
-import React, { use, useSyncExternalStore } from "react";
 import LightButton from "./light-button";
 import SquareLoading from "./square-loading";
-import { Params } from "@/types/common";
+
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 const subscribeResize = (onChange: () => void) => {
   window.addEventListener("resize", onChange);
@@ -36,6 +36,7 @@ const Frontend = ({ params }: { params: Params }) => {
   const { lng } = use(params);
   const { t } = useTranslation(lng, "frontend");
   const slidesToShow = useSlidesToShow();
+  const reduce = useReducedMotion();
 
   const Items: {
     component: React.ReactNode;
@@ -84,47 +85,54 @@ const Frontend = ({ params }: { params: Params }) => {
     },
   ];
 
-  const renderSlickItem = (key: string, children: React.ReactNode) => {
-    return (
-      <div key={key} className={"w-full h-full p-3"}>
-        <div
-          className={[styles["slick-item-container"], "w-full h-full"].join(
-            " "
-          )}
-        >
-          {children}
-        </div>
+  const renderSlickItem = (key: string, index: number, children: React.ReactNode) => (
+    <div key={key} className="h-full w-full p-2.5">
+      <div className="frame frame-flat flex h-full w-full flex-col">
+        <span className="flex items-baseline gap-3 border-b border-hairline-soft px-4 py-2.5">
+          <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span aria-hidden className="rule-leader flex-1 self-center" />
+        </span>
+        <div className="min-h-0 flex-1">{children}</div>
       </div>
-    );
-  };
+    </div>
+  );
 
   return (
-    <div className="section-shell pb-16">
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-        className="pt-16 md:pt-20"
+    <div className="section-shell pt-14 pb-16 md:pt-20">
+      <div className="flex items-baseline gap-4">
+        <span className="font-mono text-[11px] tracking-[0.22em] text-ink-faint">
+          SHEET 04 / 05
+        </span>
+        <span aria-hidden className="rule-leader self-center flex-1" />
+      </div>
+
+      <motion.h1
+        {...(reduce
+          ? {}
+          : {
+              initial: { opacity: 0, y: 20 },
+              animate: { opacity: 1, y: 0 },
+              transition: { duration: 0.7, ease: EASE },
+            })}
+        className="mt-6 font-display text-[34px] leading-[1.1] font-black text-ink md:text-[50px]"
       >
-        <div className="flex items-center gap-3">
-          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-accent" />
-          <span className="font-mono text-[13px] tracking-[0.3em] text-ink-dim uppercase">
-            {t("eyebrow")}
-          </span>
-        </div>
-        <h1 className="mt-4 text-[36px] font-extrabold md:text-[52px]">
-          <span className="text-gradient">{t("title")}</span>
-        </h1>
-        <p className="mt-4 max-w-[620px] text-[15px] leading-7 text-ink-dim">
-          {t("tip")}
-        </p>
-      </motion.div>
+        {t("title")}
+      </motion.h1>
+      <p className="mt-5 max-w-[62ch] text-[14px] leading-7 text-ink-dim">
+        {t("tip")}
+      </p>
 
       <motion.div
-        initial={{ opacity: 0, y: 32 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-        className="frontend-slider mt-12 h-[440px] text-ink sm:h-[480px] md:h-[520px]"
+        {...(reduce
+          ? {}
+          : {
+              initial: { opacity: 0, y: 26 },
+              animate: { opacity: 1, y: 0 },
+              transition: { duration: 0.7, delay: 0.12, ease: EASE },
+            })}
+        className="frontend-slider mt-12 h-[460px] text-ink sm:h-[480px] md:h-[520px]"
       >
         <Slider
           className="h-full"
@@ -133,12 +141,13 @@ const Frontend = ({ params }: { params: Params }) => {
           slidesToShow={slidesToShow}
           slidesToScroll={1}
         >
-          {Items.map((item, index) => {
-            return renderSlickItem(
-              `slick-item-` + index,
+          {Items.map((item, index) =>
+            renderSlickItem(
+              `slick-item-${index}`,
+              index,
               <SlickItem {...item}></SlickItem>
-            );
-          })}
+            )
+          )}
         </Slider>
       </motion.div>
     </div>

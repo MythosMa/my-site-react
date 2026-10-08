@@ -1,11 +1,12 @@
 {
-  "eyebrow": "SIDE PROJECTS",
   "title": "Projects",
-  "subtitle": "A playground after work: small games and algorithm visualizations. None of them is big, but every one was built from scratch to a playable state. Click a card to try it.",
+  "subtitle": "Things I wrote after work, mostly small games and algorithm demos. Every one of them runs in the browser.",
   "group": {
-    "game": "Mini Games",
-    "algorithm": "Algorithm Visualizations",
+    "game": "Mini games",
+    "algorithm": "Algorithm visualizations",
     "other": "Others"
   },
-  "playNow": "Play now"
+  "playNow": "Play",
+  "empty": "The API returned no projects.",
+  "error": "Failed to load the project list."
 }

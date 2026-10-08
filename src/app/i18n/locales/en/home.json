@@ -1,29 +1,35 @@
 {
   "hero": {
-    "eyebrow": "MYTHOS MA · SENIOR FRONTEND ENGINEER",
-    "title1": "From Game Engines",
-    "title2": "to Industrial Visualization",
+    "title1": "From mobile game clients",
+    "title2": "to warehouse systems",
+    "roleLabel": "Role",
     "roles": {
-      "1": "Game Client Developer",
-      "2": "Game Dev Instructor",
-      "3": "Frontend Engineer",
-      "4": "Full-stack Engineer",
-      "5": "Tech Lead"
+      "1": "Game client developer",
+      "2": "Game dev instructor",
+      "3": "Lead game programmer",
+      "4": "Frontend developer",
+      "5": "Rust backend"
     },
-    "description": "13 years across games, edtech, international brand sites and smart-warehouse systems. Specialized in graphics, complex interaction and data visualization — interfaces should look good AND hold up in production.",
-    "cta1": "View My Journey",
-    "cta2": "Browse Projects"
+    "description": "Started in 2011 on standalone mobile game clients. Since then: online education products, international brand sites, and warehouse back-office systems. Mostly frontend; the backend of this site is my own Rust code.",
+    "cta1": "Experience",
+    "cta2": "Projects",
+    "plate": {
+      "label": "Frame-by-frame animation of a mobile game HUD being drawn, 12 frames, click to advance",
+      "caption": "A mobile game HUD on a drafting sheet · 12 frames · click to step"
+    }
   },
   "stats": {
-    "years": "Years of Engineering",
-    "projects": "Shipped Projects",
-    "languages": "Programming Languages",
-    "industries": "Industries Covered"
+    "years": "Years engineering",
+    "projects": "Commercial projects",
+    "languages": "Languages",
+    "companies": "Companies"
   },
   "projects": {
-    "title": "Side Projects",
-    "more": "All Projects",
-    "tip": "Small games and algorithm demos built after work — click to play:",
-    "open": "Open"
+    "title": "Side projects",
+    "more": "All projects",
+    "tip": "Small games and algorithm demos written after work. Click to play.",
+    "open": "Open",
+    "empty": "The API returned no projects.",
+    "error": "Failed to load the project list."
   }
 }

@@ -1,8 +1,7 @@
 {
-  "name": "Mythos Ma",
   "home": "首页",
-  "frontend": "前端小挑战",
-  "project": "小项目",
-  "work": "工作",
-  "about": "小简介"
+  "work": "经历",
+  "project": "项目",
+  "frontend": "特效",
+  "about": "关于"
 }

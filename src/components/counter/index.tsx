@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 export const Counter = ({
   value,
   suffix = "",
-  className = "text-gradient font-mono",
+  className = "font-mono text-ink",
 }: {
   value: number;
   suffix?: string;
@@ -19,10 +19,19 @@ export const Counter = ({
   useEffect(() => {
     const node = ref.current;
     if (!node) return;
+
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting || started.current) return;
         started.current = true;
+        if (reduce) {
+          setDisplay(value);
+          return;
+        }
         const duration = 1400;
         const start = performance.now();
         const tick = (now: number) => {

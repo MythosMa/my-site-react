@@ -1,14 +1,13 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import styles from "./index.module.scss";
+import { use, useEffect, useMemo, useRef, useState } from "react";
 import Markdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import "github-markdown-css";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
+
 import { useTranslation } from "@/app/i18n/client";
 import { Params } from "@/types/common";
-import { use } from "react";
 import { useRequest } from "@/hooks/useRequest";
 import {
   getWordCloudsApi,
@@ -17,38 +16,53 @@ import {
   WorkDTO,
 } from "@/api/work";
 
-const easeOut = [0.22, 1, 0.36, 1] as const;
+const EASE = [0.22, 1, 0.36, 1] as const;
 
+/* 库里没有间章标记位，只能从正文认；这两个词来自服务端文案，别在前端改 */
 const INTERLUDE_KEYWORDS = ["日本", "流浪"];
 
 const isInterlude = (work: WorkDTO) =>
-  INTERLUDE_KEYWORDS.some((kw) => work.description.includes(kw));
+  INTERLUDE_KEYWORDS.some((keyword) => work.description.includes(keyword));
 
+/* 接口的 value 是权重（120–400），字号就是它唯一诚实的表达方式 */
 const skillTier = (value: number) => {
   if (value >= 300) return "text-[18px] font-bold text-ink";
   if (value >= 220) return "text-[15px] font-semibold text-ink-dim";
   return "text-[13px] text-ink-faint";
 };
 
-const SkillField = ({ words }: { words: WordCloudDTO[] }) => {
+const SkillField = ({
+  words,
+  reduce,
+}: {
+  words: WordCloudDTO[];
+  reduce: boolean;
+}) => {
   const sorted = useMemo(
     () => [...words].sort((a, b) => b.value - a.value),
     [words]
   );
+
   return (
-    <div className="flex flex-wrap gap-x-5 gap-y-3">
+    <div className="mt-5 flex flex-wrap gap-x-5 gap-y-3">
       {sorted.map((word, index) => (
         <motion.span
           key={word.text}
-          initial={{ opacity: 0, y: 12 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{
-            duration: 0.4,
-            delay: Math.min(index * 0.02, 0.8),
-            ease: easeOut,
-          }}
-          className={`${skillTier(word.value)} transition-colors duration-300 hover:text-accent`}
+          {...(reduce
+            ? {}
+            : {
+                initial: { opacity: 0, y: 12 },
+                whileInView: { opacity: 1, y: 0 },
+                viewport: { once: true, margin: "-40px" },
+                transition: {
+                  duration: 0.4,
+                  delay: Math.min(index * 0.02, 0.8),
+                  ease: EASE,
+                },
+              })}
+          className={`${skillTier(
+            word.value
+          )} transition-colors duration-300 hover:text-signal`}
         >
           {word.text}
         </motion.span>
@@ -60,6 +74,7 @@ const SkillField = ({ words }: { words: WordCloudDTO[] }) => {
 const Work = ({ params }: { params: Params }) => {
   const { lng } = use(params);
   const { t } = useTranslation(lng, "work");
+  const reduce = useReducedMotion();
 
   const isWordCloudFetch = useRef(false);
   const { data: wordCloudDatas, fetchData: fetchWordClouds } = useRequest<
@@ -74,10 +89,12 @@ const Work = ({ params }: { params: Params }) => {
   }, [fetchWordClouds]);
 
   const isWorkFetch = useRef(false);
-  const { data: workDatas, fetchData: fetchWorks } = useRequest<WorkDTO[]>(
-    getWorksApi,
-    { defaultValue: [] }
-  );
+  const {
+    data: workDatas,
+    loading,
+    error,
+    fetchData: fetchWorks,
+  } = useRequest<WorkDTO[]>(getWorksApi, { defaultValue: [] });
 
   useEffect(() => {
     if (!isWorkFetch.current) {
@@ -93,12 +110,9 @@ const Work = ({ params }: { params: Params }) => {
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const index = sectionRefs.current.indexOf(
-              entry.target as HTMLElement
-            );
-            if (index >= 0) setActiveIndex(index);
-          }
+          if (!entry.isIntersecting) return;
+          const index = sectionRefs.current.indexOf(entry.target as HTMLElement);
+          if (index >= 0) setActiveIndex(index);
         });
       },
       { rootMargin: "-30% 0px -55% 0px" }
@@ -108,82 +122,104 @@ const Work = ({ params }: { params: Params }) => {
   }, [workDatas]);
 
   const scrollToChapter = (index: number) => {
-    sectionRefs.current[index]?.scrollIntoView({ behavior: "smooth" });
+    sectionRefs.current[index]?.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+    });
   };
 
-  return (
-    <div className="section-shell pb-16">
-      {/* ============ 页头 ============ */}
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, ease: easeOut }}
-        className="pt-16 md:pt-20"
-      >
-        <div className="flex items-center gap-3">
-          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-accent" />
-          <span className="font-mono text-[13px] tracking-[0.3em] text-ink-dim uppercase">
-            {t("eyebrow")}
-          </span>
-        </div>
-        <h1 className="mt-4 text-[36px] font-extrabold md:text-[52px]">
-          <span className="text-gradient">{t("title")}</span>
-        </h1>
-        <p className="mt-4 max-w-[620px] text-[15px] leading-7 text-ink-dim">
-          {t("subtitle")}
-        </p>
-      </motion.div>
+  const rise = reduce
+    ? {}
+    : {
+        initial: { opacity: 0, y: 24 },
+        whileInView: { opacity: 1, y: 0 },
+        viewport: { once: true, margin: "-70px" },
+        transition: { duration: 0.6, ease: EASE },
+      };
 
-      {/* ============ 技能星图 ============ */}
+  return (
+    <div className="section-shell pt-14 pb-16 md:pt-20">
+      {/* ============ 页头 ============ */}
+      <div className="flex items-baseline gap-4">
+        <span className="font-mono text-[11px] tracking-[0.22em] text-ink-faint">
+          SHEET 02 / 05
+        </span>
+        <span aria-hidden className="rule-leader self-center flex-1" />
+      </div>
+
+      <motion.h1
+        {...(reduce
+          ? {}
+          : {
+              initial: { opacity: 0, y: 20 },
+              animate: { opacity: 1, y: 0 },
+              transition: { duration: 0.7, ease: EASE },
+            })}
+        className="mt-6 font-display text-[34px] leading-[1.1] font-black text-ink md:text-[50px]"
+      >
+        {t("title")}
+      </motion.h1>
+      <p className="mt-5 max-w-[62ch] text-[14px] leading-7 text-ink-dim">
+        {t("subtitle")}
+      </p>
+
+      {/* ============ 技能 ============ */}
       {wordCloudDatas.length > 0 && (
-        <motion.section
-          initial={{ opacity: 0 }}
-          whileInView={{ opacity: 1 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.8 }}
-          className="glass-panel mt-12 rounded-2xl p-8"
-        >
-          <h2 className="font-mono text-[13px] tracking-[0.25em] text-ink-dim uppercase">
-            {t("skills")}
-          </h2>
-          <div className="mt-6">
-            <SkillField words={wordCloudDatas} />
+        <motion.section {...rise} className="frame frame-flat mt-12 p-6 md:p-8">
+          <div className="flex flex-wrap items-baseline gap-x-4 border-b border-hairline-soft pb-3">
+            <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+              PLATE 01
+            </span>
+            <h2 className="font-display text-[16px] font-black text-ink">
+              {t("skills")}
+            </h2>
+            <span
+              aria-hidden
+              className="rule-leader hidden flex-1 self-center sm:block"
+            />
           </div>
+          <SkillField words={wordCloudDatas} reduce={!!reduce} />
         </motion.section>
       )}
 
-      {/* ============ 章节时间线 ============ */}
-      <div className="mt-16 flex gap-10">
-        {/* 左侧粘性章节导航 */}
-        <nav className="sticky top-28 hidden h-fit w-44 shrink-0 md:block">
-          <div className="relative border-l border-hairline pl-5">
+      {/* ============ 章节 ============ */}
+      <div className="mt-14 flex gap-10 md:mt-16">
+        <nav className="sticky top-20 hidden h-fit w-44 shrink-0 md:block">
+          <div className="border-l border-hairline py-1 pl-5">
             {workDatas.map((item, index) => {
               const active = index === activeIndex;
               return (
                 <button
                   key={item.year}
+                  type="button"
                   onClick={() => scrollToChapter(index)}
-                  className="relative mb-6 block cursor-pointer text-left"
+                  className="group relative mb-5 block cursor-pointer text-left last:mb-0"
                 >
+                  {active ? (
+                    <motion.span
+                      aria-hidden
+                      layoutId={reduce ? undefined : "work-nav-marker"}
+                      transition={{ duration: 0.45, ease: EASE }}
+                      className="absolute top-[5px] -left-[28px] h-[7px] w-[7px] border border-signal bg-signal"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden
+                      className="absolute top-[5px] -left-[28px] h-[7px] w-[7px] border border-ink-faint bg-transparent transition-colors duration-300 group-hover:border-ink-dim"
+                    />
+                  )}
                   <span
                     className={[
-                      "absolute top-1.5 -left-[25px] h-2.5 w-2.5 rounded-full border transition-all duration-300",
+                      "block font-mono text-[12px] transition-colors duration-300",
                       active
-                        ? "scale-125 border-accent bg-accent shadow-[0_0_12px_rgba(111,168,160,0.8)]"
-                        : "border-ink-faint bg-void",
-                    ].join(" ")}
-                  />
-                  <span
-                    className={[
-                      "block font-mono text-[13px] transition-colors duration-300",
-                      active ? "text-accent" : "text-ink-faint hover:text-ink-dim",
+                        ? "text-signal"
+                        : "text-ink-faint group-hover:text-ink-dim",
                     ].join(" ")}
                   >
                     {item.year}
                   </span>
                   {isInterlude(item) && (
-                    <span className="mt-1 block text-[11px] text-sand/80">
-                      ✦ {t("interlude")}
+                    <span className="mt-1 block text-[11px] text-ink-faint">
+                      {t("interlude")}
                     </span>
                   )}
                 </button>
@@ -192,7 +228,6 @@ const Work = ({ params }: { params: Params }) => {
           </div>
         </nav>
 
-        {/* 右侧章节卡片 */}
         <div className="min-w-0 flex-1">
           {workDatas.map((item, index) => {
             const interlude = isInterlude(item);
@@ -202,47 +237,36 @@ const Work = ({ params }: { params: Params }) => {
                 ref={(node) => {
                   sectionRefs.current[index] = node;
                 }}
-                initial={{ opacity: 0, y: 40 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 0.7, ease: easeOut }}
-                className="mb-14 scroll-mt-28"
+                {...rise}
+                className="mb-10 scroll-mt-20 last:mb-0"
               >
                 <div
+                  data-active={index === activeIndex}
                   className={[
-                    "glass-panel relative overflow-hidden rounded-2xl p-8 md:p-10",
-                    interlude ? styles["interlude-card"] : "",
+                    "frame frame-flat p-6 transition-[border-color,background-color] duration-500 md:p-9",
+                    interlude ? "frame-hidden-edge" : "",
                   ].join(" ")}
                 >
-                  <span
-                    className={[
-                      "pointer-events-none absolute -top-10 -right-4 font-mono text-[96px] font-extrabold opacity-[0.07] md:text-[128px]",
-                      interlude ? "text-sand" : "text-accent",
-                    ].join(" ")}
-                  >
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-
-                  {/* 间距挂在 pill 行上：github-markdown-css 的 .markdown-body{margin:0}
-                      是无层级的，会盖掉 markdown 容器自身的 mt-* 工具类 */}
-                  <div className="mb-8 flex flex-wrap items-center gap-3">
-                    <span
-                      className={[
-                        "rounded-full px-3 py-1 font-mono text-[12px] tracking-wider",
-                        interlude
-                          ? "bg-sand/10 text-sand"
-                          : "bg-accent/10 text-accent",
-                      ].join(" ")}
-                    >
+                  <div className="mb-7 flex flex-wrap items-center gap-3 border-b border-hairline-soft pb-4">
+                    <span className="border border-hairline px-2.5 py-1 font-mono text-[12px] tracking-wider text-ink-dim">
                       {item.year}
                     </span>
                     {interlude && (
-                      <span className="text-[12px] tracking-wider text-sand/80">
-                        ✦ {t("interlude")}
+                      <span className="font-mono text-[11px] tracking-[0.16em] text-ink-faint">
+                        [ {t("interlude")} ]
                       </span>
                     )}
+                    <span
+                      aria-hidden
+                      className="rule-leader hidden flex-1 self-center sm:block"
+                    />
+                    <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+                      CH {String(index + 1).padStart(2, "0")}
+                    </span>
                   </div>
 
+                  {/* 间距挂在这条 title block 行上：github-markdown-css 是无层级的，
+                      .markdown-body{margin:0} 会盖掉 markdown 容器自己的 mt-* */}
                   <div className="markdown-body work-markdown">
                     <Markdown rehypePlugins={[remarkGfm]}>
                       {item.description}
@@ -252,6 +276,22 @@ const Work = ({ params }: { params: Params }) => {
               </motion.section>
             );
           })}
+
+          {loading && workDatas.length === 0 && (
+            <div className="frame frame-flat frame-hidden-edge p-8">
+              <span className="block font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+                CH 01
+              </span>
+            </div>
+          )}
+
+          {!loading && workDatas.length === 0 && (
+            <div className="frame frame-flat frame-hidden-edge p-8">
+              <p className="font-mono text-[12px] text-ink-faint">
+                {error ? t("error") : t("empty")}
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

@@ -4,9 +4,13 @@ import { useEffect, useRef } from "react";
 import * as THREE from "three";
 
 /**
- * WebGL 深空粒子背景：
- * 三层星点（远景细密 / 中景 / 近景亮粒，带青-紫-品红着色），
- * 随鼠标视差缓慢偏移，随页面滚动轻微推进，营造"深空航行"感。
+ * WebGL 深空粒子背景（skybox）：
+ * 三层星点，全部冷色——白 / 冷灰 / 极淡蓝，没有一个暖色，
+ * 因为整站的层级是靠明度阶梯和线型做的，背景一旦带色相就会跟内容打架。
+ * 随鼠标视差缓慢偏移，随页面滚动轻微推进。
+ *
+ * prefers-reduced-motion 下只渲染一帧静态星空，不起 rAF、不挂滚动与指针监听。
+ * 标签页切到后台时暂停渲染循环。
  */
 const StarBackground = () => {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -14,6 +18,10 @@ const StarBackground = () => {
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
 
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(
@@ -32,6 +40,25 @@ const StarBackground = () => {
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
+
+    // 圆形粒子贴图：默认 Points 是方块，必须加 sprite 纹理才是星星
+    const makeStarTexture = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = 64;
+      canvas.height = 64;
+      const ctx = canvas.getContext("2d")!;
+      const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gradient.addColorStop(0, "rgba(255,255,255,1)");
+      gradient.addColorStop(0.25, "rgba(255,255,255,0.85)");
+      gradient.addColorStop(0.6, "rgba(255,255,255,0.2)");
+      gradient.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, 64, 64);
+      const texture = new THREE.CanvasTexture(canvas);
+      texture.needsUpdate = true;
+      return texture;
+    };
+    const starTexture = makeStarTexture();
 
     const makeStars = (
       count: number,
@@ -67,37 +94,46 @@ const StarBackground = () => {
       return new THREE.Points(geometry, material);
     };
 
-    // 圆形粒子贴图：默认 Points 是方块，必须加 sprite 纹理才是星星
-    const makeStarTexture = () => {
-      const canvas = document.createElement("canvas");
-      canvas.width = 64;
-      canvas.height = 64;
-      const ctx = canvas.getContext("2d")!;
-      const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-      gradient.addColorStop(0, "rgba(255,255,255,1)");
-      gradient.addColorStop(0.25, "rgba(255,255,255,0.85)");
-      gradient.addColorStop(0.6, "rgba(255,255,255,0.2)");
-      gradient.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, 64, 64);
-      const texture = new THREE.CanvasTexture(canvas);
-      texture.needsUpdate = true;
-      return texture;
-    };
-    const starTexture = makeStarTexture();
-
-    const WHITE = 0xd8dee8;
-    const TEAL = 0x6fa8a0;
-    const GRAY = 0x8a93a3;
+    const WHITE = 0xdfe7f2;
+    const PALE = 0x9fb6cc;
+    const GRAY = 0x7c8798;
 
     const far = makeStars(1600, 240, 0.5, [WHITE, WHITE, GRAY]);
-    const mid = makeStars(600, 180, 0.85, [WHITE, GRAY, TEAL]);
-    const near = makeStars(140, 140, 1.5, [WHITE, WHITE, TEAL, GRAY]);
+    const mid = makeStars(600, 180, 0.85, [WHITE, GRAY, PALE]);
+    const near = makeStars(140, 140, 1.5, [WHITE, WHITE, PALE, GRAY]);
     scene.add(far, mid, near);
+
+    const dispose = () => {
+      renderer.dispose();
+      starTexture.dispose();
+      [far, mid, near].forEach((p) => {
+        p.geometry.dispose();
+        (p.material as THREE.Material).dispose();
+      });
+      if (renderer.domElement.parentNode === container) {
+        container.removeChild(renderer.domElement);
+      }
+    };
+
+    if (reduceMotion) {
+      renderer.render(scene, camera);
+      const onResizeStill = () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.render(scene, camera);
+      };
+      window.addEventListener("resize", onResizeStill);
+      return () => {
+        window.removeEventListener("resize", onResizeStill);
+        dispose();
+      };
+    }
 
     const pointer = { x: 0, y: 0 };
     const target = { x: 0, y: 0 };
-    let scrollY = 0;
+    let scrollY = window.scrollY;
+    let raf = 0;
 
     const onPointerMove = (e: PointerEvent) => {
       target.x = (e.clientX / window.innerWidth - 0.5) * 2;
@@ -111,16 +147,21 @@ const StarBackground = () => {
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
     };
+
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onResize);
 
-    let raf = 0;
-    const timer = new THREE.Timer();
-    const animate = () => {
+    let elapsed = 0;
+    let last = performance.now();
+    const animate = (now: number) => {
       raf = requestAnimationFrame(animate);
-      timer.update();
-      const t = timer.getElapsed();
+      // 标签页切到后台时浏览器会停掉 rAF，切回来那一帧的 delta 会是几十分钟，
+      // 不夹一下星空就会瞬移
+      const dt = Math.min((now - last) / 1000, 0.05);
+      last = now;
+      elapsed += dt;
+      const t = elapsed;
 
       pointer.x += (target.x - pointer.x) * 0.03;
       pointer.y += (target.y - pointer.y) * 0.03;
@@ -139,20 +180,14 @@ const StarBackground = () => {
 
       renderer.render(scene, camera);
     };
-    animate();
+    raf = requestAnimationFrame(animate);
 
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
-      renderer.dispose();
-      starTexture.dispose();
-      [far, mid, near].forEach((p) => {
-        p.geometry.dispose();
-        (p.material as THREE.Material).dispose();
-      });
-      container.removeChild(renderer.domElement);
+      dispose();
     };
   }, []);
 
@@ -160,10 +195,10 @@ const StarBackground = () => {
     <div
       ref={containerRef}
       aria-hidden
-      className="fixed inset-0 -z-10 pointer-events-none"
+      className="pointer-events-none fixed inset-0 z-0"
       style={{
         background:
-          "radial-gradient(ellipse 120% 80% at 50% -10%, #0c1119 0%, #05070a 55%, #030407 100%)",
+          "radial-gradient(ellipse 120% 80% at 50% -10%, #0b1018 0%, #05070b 55%, #030407 100%)",
       }}
     />
   );

@@ -1,5 +1,3 @@
-import styles from "./index.module.scss";
-
 const SlickItem = ({
   component,
   content: { title, descriptionList },
@@ -11,23 +9,34 @@ const SlickItem = ({
   };
 }) => {
   return (
-    <div className="p-4 w-full h-full flex flex-col">
-      <div className="h-1/2 w-full flex items-center justify-center">
+    <div className="flex h-full w-full flex-col p-4 md:p-5">
+      <div className="flex h-1/2 w-full items-center justify-center">
         {component}
       </div>
-      <div className={styles["card-devider"]}></div>
-      <div className="h-1/2 flex items-center justify-center text-white">
+
+      <div aria-hidden className="border-t border-hairline-soft" />
+
+      <div className="flex h-1/2 items-center justify-center">
         <div className="flex flex-col">
-          <div className="text-[18px] font-bold">{title}</div>
-          {descriptionList && descriptionList.length && (
-            <ul className="ml-4">
+          <div className="font-display text-[17px] font-bold text-ink">
+            {title}
+          </div>
+          {descriptionList && descriptionList.length > 0 ? (
+            <ul className="mt-3 flex flex-col gap-1.5">
               {descriptionList.map((item, index) => (
-                <li key={`slick-item-desd-${index}`} className="list-disc">
+                <li
+                  key={`slick-item-desd-${index}`}
+                  className="relative pl-4 text-[12px] leading-5 text-ink-dim"
+                >
+                  <span
+                    aria-hidden
+                    className="absolute top-[7px] left-0 h-[4px] w-[4px] bg-ink-faint"
+                  />
                   {item}
                 </li>
               ))}
             </ul>
-          )}
+          ) : null}
         </div>
       </div>
     </div>

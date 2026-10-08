@@ -1,8 +1,7 @@
 {
-  "name": "Mythos Ma",
   "home": "Home",
-  "frontend": "Frontend Challenge",
-  "project": "My Project",
-  "work": "Work",
-  "about": "About Me"
+  "work": "Experience",
+  "project": "Projects",
+  "frontend": "Effects",
+  "about": "About"
 }

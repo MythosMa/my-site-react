@@ -1,52 +1,35 @@
 "use client";
 
-import { GlobeAltIcon } from "@heroicons/react/24/outline";
-import { useTranslation } from "@/app/i18n/client";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 import { languages } from "@/app/i18n/config";
-import { Dropdown, MenuProps } from "antd";
-import { usePathname, useRouter } from "next/navigation";
-
-import styles from "./index.module.scss";
 
 export default function LanguageSwitcher({ lng }: { lng: string }) {
-  const { t } = useTranslation(lng, "language");
   const pathname = usePathname();
-  const router = useRouter();
+  const target = languages.find((item) => item !== lng) ?? lng;
 
-  const onSelectChange = (lang: string) => {
-    if (!languages.includes(lang)) return;
-    const pathArray = pathname.split("/");
-    if (pathArray.length >= 2 && languages.includes(pathArray[1])) {
-      pathArray[1] = lang;
-      router.push(pathArray.join("/") || "/");
-    }
-  };
-
-  const menuItems: MenuProps["items"] = languages
-    .filter((item) => item !== lng)
-    .map((item) => {
-      return {
-        key: item,
-        label: (
-          <span className="flex items-center justify-center">{t(item)}</span>
-        ),
-      };
-    });
+  const pathArray = pathname.split("/");
+  if (pathArray.length >= 2 && languages.includes(pathArray[1])) {
+    pathArray[1] = target;
+  }
+  const href = pathArray.join("/") || "/";
 
   return (
-    <Dropdown
-      classNames={{
-        root: styles["custom-dropdown"],
-        item: styles["custom-dropdown-item"],
-      }}
-      menu={{ items: menuItems, onClick: ({ key }) => onSelectChange(key) }}
-      getPopupContainer={(node) => node.parentNode as HTMLElement}
+    <Link
+      href={href}
+      aria-label={`Switch to ${target === "cn" ? "Chinese" : "English"}`}
+      className="group flex items-center gap-1.5 font-mono text-[11px] tracking-[0.12em]"
     >
-      <div className="flex items-center cursor-pointer">
-        <GlobeAltIcon className="w-4 h-4" />
-        <div className="ml-2">{t(lng)}</div>
-      </div>
-    </Dropdown>
+      <span className={lng === "cn" ? "text-ink" : "text-ink-faint"}>中</span>
+      <span aria-hidden className="text-hairline">
+        /
+      </span>
+      <span className={lng === "en" ? "text-ink" : "text-ink-faint"}>EN</span>
+      <span
+        aria-hidden
+        className="ml-1 h-1.5 w-1.5 border border-ink-faint transition-colors duration-200 group-hover:border-signal"
+      />
+    </Link>
   );
 }

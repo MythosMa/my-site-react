@@ -1,56 +1,20 @@
 "use client";
 
+import Link from "next/link";
+import { use, useEffect, useRef } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+
 import { getSubWebApi } from "@/api/subWeb";
 import { useTranslation } from "@/app/i18n/client";
 import { useRequest } from "@/hooks/useRequest";
 import { Params } from "@/types/common";
-import Link from "next/link";
-import { useEffect, useRef, useState, use } from "react";
-import { motion } from "framer-motion";
 import { Counter } from "@/components/counter";
+import RoleRotator from "@/components/roleRotator";
+import SheetDraw from "@/components/sheetDraw";
+import Spotlight from "@/components/spotlight";
 
 const ROLES_COUNT = 5;
-
-const easeOut = [0.22, 1, 0.36, 1] as const;
-
-const Typewriter = ({ words }: { words: string[] }) => {
-  const [index, setIndex] = useState(0);
-  const [text, setText] = useState("");
-  const [deleting, setDeleting] = useState(false);
-
-  useEffect(() => {
-    const current = words[index % words.length];
-    if (!deleting && text === current) {
-      const timer = setTimeout(() => setDeleting(true), 1800);
-      return () => clearTimeout(timer);
-    }
-    if (deleting && text === "") {
-      const timer = setTimeout(() => {
-        setDeleting(false);
-        setIndex((i) => (i + 1) % words.length);
-      }, 320);
-      return () => clearTimeout(timer);
-    }
-    const timer = setTimeout(
-      () => {
-        setText(
-          deleting
-            ? current.slice(0, text.length - 1)
-            : current.slice(0, text.length + 1)
-        );
-      },
-      deleting ? 40 : 110
-    );
-    return () => clearTimeout(timer);
-  }, [text, deleting, index, words]);
-
-  return (
-    <span className="font-mono text-accent">
-      {text}
-      <span className="ml-0.5 inline-block h-[1.1em] w-[2px] translate-y-[0.15em] animate-pulse bg-accent" />
-    </span>
-  );
-};
+const EASE = [0.22, 1, 0.36, 1] as const;
 
 const toAbsolute = (url: string) => {
   if (/^https?:\/\//.test(url)) return url;
@@ -60,9 +24,12 @@ const toAbsolute = (url: string) => {
 const Home = ({ params }: { params: Params }) => {
   const { lng } = use(params);
   const { t } = useTranslation(lng, "home");
+  const reduce = useReducedMotion();
 
   const isFetch = useRef(false);
-  const { data, fetchData } = useRequest(getSubWebApi, { defaultValue: [] });
+  const { data, loading, error, fetchData } = useRequest(getSubWebApi, {
+    defaultValue: [],
+  });
 
   useEffect(() => {
     if (!isFetch.current) {
@@ -74,154 +41,266 @@ const Home = ({ params }: { params: Params }) => {
   const roles = Array.from({ length: ROLES_COUNT }, (_, i) =>
     t(`hero.roles.${i + 1}`)
   );
+  /* 数字都能从简历里数出来：13 年（扣掉日本那一年）、15 个商业项目、
+     5 门语言（C++/Java/TypeScript/Lua/Rust）、6 家雇主 */
   const stats = [
-    { value: 13, suffix: "+", label: t("stats.years") },
-    { value: 20, suffix: "+", label: t("stats.projects") },
-    { value: 7, suffix: "", label: t("stats.languages") },
-    { value: 6, suffix: "", label: t("stats.industries") },
+    { value: 13, suffix: "", label: t("stats.years") },
+    { value: 15, suffix: "", label: t("stats.projects") },
+    { value: 5, suffix: "", label: t("stats.languages") },
+    { value: 6, suffix: "", label: t("stats.companies") },
   ];
+
+  const rise = (delay = 0) =>
+    reduce
+      ? {}
+      : {
+          initial: { opacity: 0, y: 22 },
+          whileInView: { opacity: 1, y: 0 },
+          viewport: { once: true, margin: "-60px" },
+          transition: { duration: 0.6, delay, ease: EASE },
+        };
+
+  /* 大标题逐行从遮罩后面推上来 */
+  const lineReveal = (delay: number) =>
+    reduce
+      ? {}
+      : {
+          initial: { y: "112%" },
+          animate: { y: 0 },
+          transition: { duration: 0.9, delay, ease: EASE },
+        };
 
   return (
     <div className="flex flex-col">
-      {/* ============ Hero ============ */}
-      <section className="section-shell flex min-h-[calc(100vh-4rem)] flex-col justify-center pt-10">
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, ease: easeOut }}
-          className="flex items-center gap-3"
-        >
-          <span className="h-[1px] w-10 bg-gradient-to-r from-transparent to-accent" />
-          <span className="font-mono text-[13px] tracking-[0.3em] text-ink-dim uppercase">
-            {t("hero.eyebrow")}
+      {/* ============ 首屏 ============ */}
+      <section className="section-shell flex flex-col pt-14 pb-14 md:min-h-[calc(100svh-58px)] md:justify-center md:pt-10 md:pb-10">
+        <div className="flex items-baseline gap-4">
+          <span className="font-mono text-[11px] tracking-[0.22em] text-ink-faint">
+            SHEET 01 / 05
           </span>
-        </motion.div>
-
-        <motion.h1
-          initial={{ opacity: 0, y: 32 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.1, ease: easeOut }}
-          className="mt-6 text-[36px] leading-[1.15] font-extrabold md:text-[64px]"
-        >
-          <span className="block text-ink">{t("hero.title1")}</span>
-          <span className="text-gradient block">{t("hero.title2")}</span>
-        </motion.h1>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.3 }}
-          className="mt-6 text-[18px] text-ink-dim md:text-[22px]"
-        >
-          <span className="font-mono text-ink-faint">{"> "}</span>
-          <Typewriter words={roles} />
-        </motion.div>
-
-        <motion.p
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.45, ease: easeOut }}
-          className="mt-8 max-w-[640px] text-[15px] leading-7 text-ink-dim md:text-[16px]"
-        >
-          {t("hero.description")}
-        </motion.p>
-
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.6, ease: easeOut }}
-          className="mt-10 flex flex-wrap items-center gap-4"
-        >
-          <Link
-            href={`/${lng}/work`}
-            className="rounded-full bg-gradient-to-r from-accent to-accent-bright px-7 py-3 text-[15px] font-semibold text-void transition-transform duration-300 hover:scale-105 hover:shadow-[0_0_28px_rgba(111,168,160,0.45)]"
-          >
-            {t("hero.cta1")}
-          </Link>
-          <Link
-            href={`/${lng}/project`}
-            className="glass-panel rounded-full px-7 py-3 text-[15px] font-medium text-ink transition-all duration-300 hover:border-accent/60 hover:text-accent"
-          >
-            {t("hero.cta2")}
-          </Link>
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 1.2, duration: 1 }}
-          className="mt-16 flex items-center gap-3 text-ink-faint"
-        >
           <motion.span
-            animate={{ y: [0, 8, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-            className="flex h-9 w-5 items-start justify-center rounded-full border border-ink-faint/50 p-1"
-          >
-            <span className="h-2 w-[3px] rounded-full bg-accent" />
-          </motion.span>
-          <span className="font-mono text-[11px] tracking-[0.25em] uppercase">
-            Scroll
+            aria-hidden
+            className="rule-leader self-center flex-1 origin-left"
+            {...(reduce ? {} : { initial: { scaleX: 0 }, animate: { scaleX: 1 }, transition: { duration: 1.1, delay: 0.15, ease: EASE } })}
+          />
+          <span className="font-mono text-[11px] tracking-[0.22em] text-ink-faint">
+            2011 / 2026
           </span>
-        </motion.div>
+        </div>
+
+        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-center lg:gap-16">
+          <div>
+            <h1 className="mt-8 font-display text-[38px] leading-[1.06] font-black tracking-[-0.01em] md:mt-10 md:text-[64px]">
+              <span className="block overflow-hidden pb-[0.08em]">
+                <motion.span {...lineReveal(0.05)} className="block text-ink">
+                  {t("hero.title1")}
+                </motion.span>
+              </span>
+              <span className="block overflow-hidden pb-[0.08em]">
+                <motion.span {...lineReveal(0.16)} className="block text-ink-dim">
+                  {t("hero.title2")}
+                </motion.span>
+              </span>
+            </h1>
+
+            <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+                {t("hero.roleLabel")}
+              </span>
+              <span aria-hidden className="rule-leader hidden w-14 self-center sm:block" />
+              <span className="font-display text-[17px] font-bold md:text-[20px]">
+                <RoleRotator roles={roles} reduce={!!reduce} />
+              </span>
+            </div>
+
+            <motion.p
+              {...(reduce
+                ? {}
+                : {
+                    initial: { opacity: 0, y: 16 },
+                    animate: { opacity: 1, y: 0 },
+                    transition: { duration: 0.7, delay: 0.3, ease: EASE },
+                  })}
+              className="mt-7 max-w-[58ch] text-[15px] leading-7 text-ink-dim"
+            >
+              {t("hero.description")}
+            </motion.p>
+
+            <motion.div
+              {...(reduce
+                ? {}
+                : {
+                    initial: { opacity: 0, y: 16 },
+                    animate: { opacity: 1, y: 0 },
+                    transition: { duration: 0.7, delay: 0.4, ease: EASE },
+                  })}
+              className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4"
+            >
+              <Link href={`/${lng}/work`} className="frame group px-6 py-3">
+                <span className="flex items-center gap-3 text-[14px] text-ink">
+                  <span aria-hidden className="reg-cross text-signal" />
+                  {t("hero.cta1")}
+                  <span
+                    aria-hidden
+                    className="text-signal transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+                  >
+                    →
+                  </span>
+                </span>
+              </Link>
+              <Link
+                href={`/${lng}/project`}
+                className="border-b border-dotted border-ink-faint pb-1 text-[14px] text-ink-dim transition-colors duration-300 hover:border-solid hover:border-signal hover:text-signal"
+              >
+                {t("hero.cta2")}
+              </Link>
+            </motion.div>
+          </div>
+
+          <SheetDraw
+            reduce={!!reduce}
+            label={t("hero.plate.label")}
+            caption={t("hero.plate.caption")}
+            className="w-full max-w-[320px] sm:max-w-[380px] lg:max-w-none"
+          />
+        </div>
+
+        <div className="mt-14 hidden items-center gap-4 md:mt-auto md:flex md:pt-16">
+          <span aria-hidden className="scroll-cue" />
+          <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+            SCROLL
+          </span>
+        </div>
+      </section>
+
+      {/* ============ 身份清单：像图纸的零件表 ============ */}
+      <section className="section-shell mt-6 md:mt-0">
+        <ul className="grid grid-cols-2 border-t border-l border-hairline md:grid-cols-5 md:border-b">
+          {roles.map((role, index) => (
+            <motion.li
+              key={role}
+              {...rise(index * 0.07)}
+              className="group border-r border-b border-hairline-soft px-4 py-4 transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 last:col-span-2 md:border-b-0 md:last:col-span-1"
+            >
+              <span className="block font-mono text-[10px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span className="mt-2 block text-[13px] leading-5 text-ink-dim transition-colors duration-300 group-hover:text-ink">
+                {role}
+              </span>
+            </motion.li>
+          ))}
+        </ul>
       </section>
 
       {/* ============ 数字一览 ============ */}
-      <section className="section-shell py-20">
-        <div className="glass-panel grid grid-cols-2 gap-y-10 rounded-2xl px-8 py-10 md:grid-cols-4">
-          {stats.map((stat) => (
-            <div key={stat.label} className="flex flex-col items-center">
-              <span className="text-[40px] font-extrabold md:text-[52px]">
-                <Counter value={stat.value} suffix={stat.suffix} />
+      <section className="section-shell mt-20 md:mt-28">
+        <div className="grid grid-cols-2 border-t border-l border-hairline-soft md:grid-cols-4">
+          {stats.map((stat, index) => (
+            <motion.div
+              key={stat.label}
+              {...rise(index * 0.08)}
+              className="group border-r border-b border-hairline-soft px-4 py-6 transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 md:px-6"
+            >
+              <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="mt-2 text-[13px] tracking-wider text-ink-dim">
+              <span className="mt-3 block font-display text-[40px] leading-none font-black text-ink md:text-[54px]">
+                <Counter
+                  value={stat.value}
+                  suffix={stat.suffix}
+                  className="font-display text-ink"
+                />
+              </span>
+              <span className="mt-3 block text-[12px] text-ink-dim">
                 {stat.label}
               </span>
-            </div>
+            </motion.div>
           ))}
         </div>
       </section>
 
       {/* ============ 小项目入口 ============ */}
-      <section className="section-shell pb-10">
-        <div className="flex items-baseline justify-between">
-          <h2 className="text-[24px] font-bold text-ink md:text-[28px]">
-            {t("projects.title")}
-          </h2>
-          <Link
-            href={`/${lng}/project`}
-            className="font-mono text-[13px] text-ink-dim transition-colors hover:text-accent"
-          >
-            {t("projects.more")} →
-          </Link>
-        </div>
-        <p className="mt-2 text-[14px] text-ink-dim">{t("projects.tip")}</p>
-
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-5">
-          {data.map((item, index) => (
-            <motion.div
-              key={item.id}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-40px" }}
-              transition={{ duration: 0.5, delay: index * 0.06, ease: easeOut }}
+      <section className="section-shell mt-20 pb-16 md:mt-28">
+        <motion.div {...rise()}>
+          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+            <h2 className="font-display text-[22px] font-black text-ink md:text-[26px]">
+              {t("projects.title")}
+            </h2>
+            <span
+              aria-hidden
+              className="rule-leader hidden flex-1 self-center sm:block"
+            />
+            <Link
+              href={`/${lng}/project`}
+              className="font-mono text-[11px] tracking-[0.18em] text-ink-dim transition-colors duration-300 hover:text-signal"
             >
-              <Link
-                href={toAbsolute(item.url)}
-                target="_blank"
-                className="glass-panel group flex h-full flex-col rounded-xl p-5 transition-all duration-300 hover:-translate-y-1 hover:border-accent/50 hover:shadow-[0_8px_32px_rgba(111,168,160,0.15)]"
-              >
-                <span className="font-mono text-[11px] text-ink-faint transition-colors group-hover:text-accent">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className="mt-3 text-[16px] font-semibold text-ink transition-colors group-hover:text-accent">
-                  {item.name}
-                </span>
-                <span className="mt-auto pt-4 text-[12px] text-ink-faint opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                  {t("projects.open")} ↗
-                </span>
-              </Link>
-            </motion.div>
-          ))}
+              {t("projects.more")} ↗
+            </Link>
+          </div>
+          <p className="mt-3 max-w-[62ch] text-[13px] leading-6 text-ink-faint">
+            {t("projects.tip")}
+          </p>
+        </motion.div>
+
+        <div className="mt-9 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {loading && data.length === 0
+            ? Array.from({ length: 3 }, (_, index) => (
+                <div
+                  key={`skeleton-${index}`}
+                  className="frame frame-flat frame-hidden-edge h-[132px] p-5"
+                >
+                  <span className="block font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                </div>
+              ))
+            : data.map((item, index) => (
+                <motion.div
+                  key={item.id}
+                  className="h-full"
+                  {...rise(index * 0.07)}
+                >
+                  <Spotlight className="h-full">
+                    <Link
+                      href={toAbsolute(item.url)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="frame group flex h-full flex-col p-5"
+                    >
+                      <span className="block font-mono text-[10px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="mt-4 block text-[15px] text-ink">
+                        {item.name}
+                      </span>
+                      {item.tags && item.tags.length > 0 && (
+                        <span className="mt-2 block font-mono text-[11px] text-ink-faint">
+                          {item.tags.join(" / ")}
+                        </span>
+                      )}
+                      <span className="mt-auto flex items-center gap-3 pt-5 font-mono text-[11px] tracking-[0.16em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                        {t("projects.open")}
+                        <span
+                          aria-hidden
+                          className="rule-leader flex-1 self-center"
+                        />
+                        <span className="transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                          ↗
+                        </span>
+                      </span>
+                    </Link>
+                  </Spotlight>
+                </motion.div>
+              ))}
+
+          {!loading && data.length === 0 && (
+            <div className="frame frame-flat frame-hidden-edge col-span-full p-8">
+              <p className="font-mono text-[12px] text-ink-faint">
+                {error ? t("projects.error") : t("projects.empty")}
+              </p>
+            </div>
+          )}
         </div>
       </section>
     </div>

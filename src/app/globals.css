@@ -1,53 +1,91 @@
+/* finesse · register=brand · A=mono-cold + line-type-as-accent · B=900/400 same-superfamily
+ * C=contact-sheet-grid · D=canvas-frame-strip + three-starfield · E=sprite-sheet-atlas
+ * SOUL=9 SPECTACLE=7 DENSITY=5 */
+
 @import "tailwindcss";
 
 /* ============================================================
-   设计系统 tokens —— "深空叙事 · 降饱和单色系"
-   强调色只有一个：accent（灰调 teal）。
-   sand 仅用于 Work 页"人生间章"的暖色例外。
-   改配色 = 只改这里，全站类名用语义 token（accent/sand）。
-   详见 docs/design.md
+   设计 tokens —— "ATLAS · 图集 / 工程图纸"
+
+   1. 颜色只有冷调单色阶梯，没有一个暖色，也没有第二个色相。
+      层级靠明度，不靠色相。
+   2. 本站的"强调"不是一个颜色，而是一套工程图线型：
+        粗实线 = 可见轮廓    细实线 = 裁切线
+        虚线   = 隐藏边 / 人生间章    点划线 = 引线 / 中心线
+      唯一的色相 signal 只用来标"当前选中"，而且永远和线型变化同时发生，
+      所以色觉障碍的人也读得出选中态。
+   3. 改配色 = 只改这里。详见 docs/design.md
    ============================================================ */
 @theme {
-  --color-void: #05070a;
-  --color-abyss: #080b11;
-  --color-surface: #0c1017;
-  --color-surface-2: #121722;
-  --color-hairline: #1d2430;
-  --color-ink: #e6e9ee;
-  --color-ink-dim: #9aa4b2;
-  --color-ink-faint: #5d6673;
-  --color-accent: #6fa8a0;
-  --color-accent-bright: #8fc4bc;
-  --color-sand: #c2a878;
+  --color-void: #05070b;
+  --color-abyss: #080b12;
+  --color-surface: #0a0e15;
+  --color-surface-2: #0f1520;
+  --color-raise: #141c28;
+  --color-hairline: #1e2a3a;
+  --color-hairline-soft: #16202c;
+  --color-ink: #e7ecf3;
+  --color-ink-dim: #9aa8ba;
+  --color-ink-faint: #7b8899;
+  --color-signal: #7fa8c4;
+  --color-signal-dim: #3d5468;
 
-  --font-display: var(--font-next), "PingFang SC", "Microsoft YaHei",
-    system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", "SF Mono", Menlo, Consolas, monospace;
+  /* 拉丁展示/正文同超族（Archivo Variable，含 wdth 轴），
+     中文回落系统黑体：PingFang SC / 雅黑 / 思源黑体。
+     刻意不挂中文 webfont——整套思源黑体进构建产物要好几个 MB，
+     而读者设备上的系统中文字体本来就比它好看。 */
+  --font-display: "Archivo Variable", "PingFang SC", "Hiragino Sans GB",
+    "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --font-mono: "Azeret Mono", "SF Mono", Menlo, Consolas, monospace;
 
   --background-image-gradient-radial: radial-gradient(var(--tw-gradient-stops));
-  --background-image-gradient-conic: conic-gradient(
-    from 180deg at 50% 50%,
-    var(--tw-gradient-stops)
-  );
 }
 
 @layer base {
   :root {
-    --foreground-rgb: 230, 233, 238;
-    --background-start-rgb: 5, 7, 10;
-    --background-end-rgb: 8, 11, 17;
+    --foreground-rgb: 231, 236, 243;
+    --background-rgb: 5, 7, 11;
+    /* 全站统一缓动，framer-motion 与 CSS transition 共用同一条曲线 */
+    --ease-atlas: cubic-bezier(0.22, 1, 0.36, 1);
   }
 
+  /* M1: 必须用 clip 不能用 hidden——hidden 会造出滚动容器，
+     把里面所有 sticky 悄悄弄坏（Work 页的粘性章节导航就是这么死的） */
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* html 上不能写 background：一旦写了，body 的背景就不再向画布传播，
+     而是当成 body 自己的背景绘制，会把 fixed + 负 z-index 的星空整个盖掉。
+     底色只留在 body 上。 */
   html {
     scroll-behavior: smooth;
   }
 
   body {
     color: rgb(var(--foreground-rgb));
-    background: rgb(var(--background-start-rgb));
-    --mainDisplay: none;
-    --mainRotate: 0deg;
-    --mainZoom: 1;
+    background: rgb(var(--background-rgb));
+    font-synthesis-weight: none;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* 大标题一律允许在任意宽度断词，M4 */
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  ::selection {
+    background: var(--color-signal);
+    color: var(--color-void);
+  }
+
+  :focus-visible {
+    outline: 1px solid var(--color-signal);
+    outline-offset: 3px;
   }
 
   * {
@@ -58,68 +96,249 @@
   *::-webkit-scrollbar {
     display: none;
   }
-}
 
-/* 自定义公共类统一放进 components 层：
-   否则无层级的样式会盖掉所有 Tailwind 工具类（py-20 / hover:border-accent 之类会失效） */
-@layer components {
-  /* 渐变大字：白 → 灰 teal，同色相微渐变，克制不彩虹 */
-  .text-gradient {
-    background: linear-gradient(
-      100deg,
-      #eef1f4 20%,
-      #a9c6c0 60%,
-      #6fa8a0 100%
-    );
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  /* 玻璃拟态面板 */
-  .glass-panel {
-    background: rgba(12, 16, 23, 0.55);
-    border: 1px solid var(--color-hairline);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-  }
-
-  /* 顶部细线：header 等悬浮元素用 */
-  .hairline-bottom {
-    position: relative;
-  }
-  .hairline-bottom::after {
-    content: "";
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 1px;
-    background: linear-gradient(
-      to right,
-      transparent 0%,
-      rgba(154, 164, 178, 0.3) 50%,
-      transparent 100%
-    );
-  }
-
-  /* 区块容器：统一各 section 的宽度与留白节奏。
-     只写 padding-inline，纵向留白交给各页的 py-* / pb-* 工具类 */
-  .section-shell {
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding-inline: 16px;
-  }
-
-  @media (min-width: 768px) {
-    .section-shell {
-      padding-inline: 24px;
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
     }
   }
 }
 
-/* react-slick 覆写：让 slide 撑满外层容器高度，箭头跟随主色。
+/* 自定义公共类统一放进 components 层：
+   否则无层级的样式会盖掉所有 Tailwind 工具类（py-20 / hover:border-signal 之类会失效） */
+@layer components {
+  /* 区块容器：统一各 section 的宽度与左右留白。
+     只写 padding-inline，纵向留白交给各页的 py-* / pb-* 工具类 */
+  .section-shell {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding-inline: 20px;
+  }
+
+  @media (min-width: 768px) {
+    .section-shell {
+      padding-inline: 32px;
+    }
+  }
+
+  /* ---------- 图集帧 ---------- */
+
+  /* 一帧 = 一块内容 + 外圈那条裁切线。
+     裁切线用 ::before 画在框外 5px，所以帧之间的 gap 不能小于 14px。
+     ::after 留给聚光灯（.spotlight），两个伪元素各有分工，别抢。 */
+  .frame {
+    position: relative;
+    background: var(--color-surface);
+    border: 1px solid var(--color-hairline);
+    transition:
+      border-color 0.4s var(--ease-atlas),
+      background-color 0.4s var(--ease-atlas),
+      transform 0.4s var(--ease-atlas),
+      box-shadow 0.4s var(--ease-atlas);
+  }
+
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 1px dashed var(--color-hairline-soft);
+    pointer-events: none;
+    transition:
+      border-color 0.4s var(--ease-atlas),
+      border-style 0.4s var(--ease-atlas);
+  }
+
+  /* 选中态 = 裁切线由虚变实并染上 signal，同时帧本体轻微抬起并带一点冷色辉光。
+     线型变化保证色觉障碍/灰度下仍读得出状态，抬起与辉光保证手感不"死" */
+  .frame:hover::before,
+  .frame:focus-within::before,
+  .frame[data-active="true"]::before {
+    border-style: solid;
+    border-color: var(--color-signal);
+  }
+
+  .frame:hover,
+  .frame:focus-within,
+  .frame[data-active="true"] {
+    border-color: var(--color-signal-dim);
+    background: var(--color-surface-2);
+    transform: translateY(-3px);
+    box-shadow: 0 22px 44px -30px rgba(127, 168, 196, 0.6);
+  }
+
+  /* 只吃状态、不抬起的帧：用在骨架屏和纯装饰容器上 */
+  .frame-flat:hover,
+  .frame-flat:focus-within {
+    transform: none;
+    box-shadow: none;
+  }
+
+  /* 鼠标跟随聚光灯：跟 .frame 叠用 */
+  .spotlight {
+    position: relative;
+  }
+
+  .spotlight::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s var(--ease-atlas);
+    background: radial-gradient(
+      340px circle at var(--mx, 50%) var(--my, 50%),
+      rgba(127, 168, 196, 0.12),
+      transparent 62%
+    );
+  }
+
+  .spotlight:hover::after {
+    opacity: 1;
+  }
+
+  /* 人生间章：工程图里虚线表示"隐藏边"，所以间章整帧用虚线，不加第二个色相 */
+  .frame-hidden-edge {
+    border-style: dashed;
+    border-color: var(--color-ink-faint);
+  }
+  .frame-hidden-edge::before {
+    border-style: dotted;
+  }
+
+  /* ---------- 线型系统 ---------- */
+
+  .rule-leader {
+    height: 0;
+    border-top: 1px dotted var(--color-hairline);
+  }
+
+  /* 定位十字：图纸上标记帧原点的 + 号 */
+  .reg-cross {
+    position: relative;
+    width: 9px;
+    height: 9px;
+    flex: none;
+  }
+  .reg-cross::before,
+  .reg-cross::after {
+    content: "";
+    position: absolute;
+    background: currentColor;
+  }
+  .reg-cross::before {
+    left: 0;
+    top: 4px;
+    width: 9px;
+    height: 1px;
+  }
+  .reg-cross::after {
+    top: 0;
+    left: 4px;
+    width: 1px;
+    height: 9px;
+  }
+
+  /* 颗粒层：静态噪点，压掉纯矢量的塑料感 */
+  .grain-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* 打字机光标：方块而不是竖线，跟全站直角语法一致 */
+  .caret {
+    display: inline-block;
+    width: 8px;
+    height: 1em;
+    background: var(--color-signal);
+    animation: atlas-blink 1.05s steps(1) infinite;
+  }
+
+  /* 首屏滚动引导：一条点线，一个方块从上往下走一遍 */
+  .scroll-cue {
+    position: relative;
+    width: 1px;
+    height: 48px;
+    border-left: 1px dotted var(--color-hairline);
+  }
+
+  .scroll-cue::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -2.5px;
+    width: 4px;
+    height: 4px;
+    background: var(--color-signal);
+    animation: atlas-cue 2.6s var(--ease-atlas) infinite;
+  }
+
+  /* SheetDraw 的"落笔"：几何是逐帧硬切出现的（真逐帧，不补间），
+     只有颜色从 signal 落回本色这一段做过渡，读起来像墨迹干掉。
+     元素是条件挂载的，挂载时没有前值，所以出现本身不会被补间。 */
+  .sheet-draw line,
+  .sheet-draw rect,
+  .sheet-draw circle,
+  .sheet-draw text {
+    transition:
+      stroke 340ms var(--ease-atlas),
+      fill 340ms var(--ease-atlas);
+  }
+}
+
+@keyframes atlas-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes atlas-cue {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  78% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(44px);
+    opacity: 0;
+  }
+}
+
+/* 这两个动效是"状态指示"而不是装饰，减少动效下保留静止形态而不是让它消失 */
+@media (prefers-reduced-motion: reduce) {
+  .caret {
+    animation: none;
+    opacity: 1;
+  }
+  .scroll-cue::after {
+    animation: none;
+    opacity: 0.5;
+    transform: translateY(20px);
+  }
+}
+
+/* react-slick 覆写：让 slide 撑满外层容器高度。
    这里刻意不进 layer——slick 自己的 CSS 是无层级的，进 layer 就会被它盖掉。
    用 .frontend-slider 提升一级特异性，避免依赖样式表加载顺序 */
 .frontend-slider .slick-list,
@@ -131,7 +350,7 @@
 
 .frontend-slider .slick-prev::before,
 .frontend-slider .slick-next::before {
-  color: var(--color-accent);
+  color: var(--color-ink-dim);
 }
 
 /* slick 默认把箭头挂在容器外侧（left/right: -25px），会造成移动端横向溢出 */

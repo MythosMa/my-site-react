@@ -1,7 +1,6 @@
 {
-  "eyebrow": "CODE CHALLENGES",
-  "title": "前端代码小挑战",
-  "tip": "这里包含了各种前端页面的小特效，完成代码，赢得挑战！",
+  "title": "前端特效练习",
+  "tip": "几个纯 CSS 和 JavaScript 的小特效。鼠标移上去或者点一下，看它怎么动；实现方式列在下面。",
   "twitter-heart": {
     "title": "Twitter 的点赞特效",
     "description": {

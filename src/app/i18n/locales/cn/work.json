@@ -1,7 +1,8 @@
 {
-  "eyebrow": "CAREER TIMELINE",
   "title": "工作经历",
-  "subtitle": "十三年，六个章节——从单机手游到智能仓储，每一段都是完整的故事。向下滚动阅读，或使用左侧章节导航跳转。",
-  "skills": "技能星图 / Skill Constellation",
-  "interlude": "人生间章"
+  "subtitle": "从单机手游客户端到智能仓储中后台，按时间顺序排。",
+  "skills": "技能",
+  "interlude": "人生间章",
+  "empty": "接口没有返回经历。",
+  "error": "经历加载失败。"
 }
