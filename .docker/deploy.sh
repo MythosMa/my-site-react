@@ -1,4 +1,4 @@
-export BUILD_IMG_TAG=1.5.0
+export BUILD_IMG_TAG=1.5.1
 
 sh .docker/check-docker.sh
 
