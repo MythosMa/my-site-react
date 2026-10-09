@@ -19,7 +19,7 @@ export default function LanguageSwitcher({ lng }: { lng: string }) {
     <Link
       href={href}
       aria-label={`Switch to ${target === "cn" ? "Chinese" : "English"}`}
-      className="group flex items-center gap-1.5 font-mono text-[11px] tracking-[0.12em]"
+      className="group flex items-center gap-1.5 font-mono text-[12px] tracking-[0.12em]"
     >
       <span className={lng === "cn" ? "text-ink" : "text-ink-faint"}>中</span>
       <span aria-hidden className="text-hairline">

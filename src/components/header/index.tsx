@@ -51,7 +51,7 @@ const Header = ({ lng }: { lng: string }) => {
               >
                 <span
                   className={[
-                    "font-mono text-[10px] transition-colors duration-300",
+                    "font-mono text-[11px] transition-colors duration-300",
                     isCurrent
                       ? "text-signal"
                       : "text-ink-faint group-hover:text-ink-dim",
@@ -61,7 +61,7 @@ const Header = ({ lng }: { lng: string }) => {
                 </span>
                 <span
                   className={[
-                    "text-[13px] transition-colors duration-300",
+                    "text-[14px] transition-colors duration-300",
                     isCurrent
                       ? "text-ink"
                       : "text-ink-dim group-hover:text-ink",
@@ -111,7 +111,7 @@ const Header = ({ lng }: { lng: string }) => {
             >
               <span
                 className={[
-                  "font-mono text-[10px]",
+                  "font-mono text-[11px]",
                   isCurrent ? "text-signal" : "text-ink-faint",
                 ].join(" ")}
               >
@@ -119,7 +119,7 @@ const Header = ({ lng }: { lng: string }) => {
               </span>
               <span
                 className={[
-                  "text-[13px] whitespace-nowrap",
+                  "text-[14px] whitespace-nowrap",
                   isCurrent ? "text-ink" : "text-ink-dim",
                 ].join(" ")}
               >

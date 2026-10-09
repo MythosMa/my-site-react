@@ -28,7 +28,7 @@ const isInterlude = (work: WorkDTO) =>
 const skillTier = (value: number) => {
   if (value >= 300) return "text-[18px] font-bold text-ink";
   if (value >= 220) return "text-[15px] font-semibold text-ink-dim";
-  return "text-[13px] text-ink-faint";
+  return "text-[14px] text-ink-faint";
 };
 
 const SkillField = ({
@@ -140,7 +140,7 @@ const Work = ({ params }: { params: Params }) => {
     <div className="section-shell pt-14 pb-16 md:pt-20">
       {/* ============ 页头 ============ */}
       <div className="flex items-baseline gap-4">
-        <span className="font-mono text-[11px] tracking-[0.22em] text-ink-faint">
+        <span className="font-mono text-[12px] tracking-[0.22em] text-ink-faint">
           SHEET 02 / 05
         </span>
         <span aria-hidden className="rule-leader self-center flex-1" />
@@ -158,7 +158,7 @@ const Work = ({ params }: { params: Params }) => {
       >
         {t("title")}
       </motion.h1>
-      <p className="mt-5 max-w-[62ch] text-[14px] leading-7 text-ink-dim">
+      <p className="mt-5 max-w-[62ch] text-[15px] leading-7 text-ink-dim">
         {t("subtitle")}
       </p>
 
@@ -166,7 +166,7 @@ const Work = ({ params }: { params: Params }) => {
       {wordCloudDatas.length > 0 && (
         <motion.section {...rise} className="frame frame-flat mt-12 p-6 md:p-8">
           <div className="flex flex-wrap items-baseline gap-x-4 border-b border-hairline-soft pb-3">
-            <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+            <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
               PLATE 01
             </span>
             <h2 className="font-display text-[16px] font-black text-ink">
@@ -209,7 +209,7 @@ const Work = ({ params }: { params: Params }) => {
                   )}
                   <span
                     className={[
-                      "block font-mono text-[12px] transition-colors duration-300",
+                      "block font-mono text-[13px] transition-colors duration-300",
                       active
                         ? "text-signal"
                         : "text-ink-faint group-hover:text-ink-dim",
@@ -218,7 +218,7 @@ const Work = ({ params }: { params: Params }) => {
                     {item.year}
                   </span>
                   {isInterlude(item) && (
-                    <span className="mt-1 block text-[11px] text-ink-faint">
+                    <span className="mt-1 block text-[12px] text-ink-faint">
                       {t("interlude")}
                     </span>
                   )}
@@ -248,11 +248,11 @@ const Work = ({ params }: { params: Params }) => {
                   ].join(" ")}
                 >
                   <div className="mb-7 flex flex-wrap items-center gap-3 border-b border-hairline-soft pb-4">
-                    <span className="border border-hairline px-2.5 py-1 font-mono text-[12px] tracking-wider text-ink-dim">
+                    <span className="border border-hairline px-2.5 py-1 font-mono text-[13px] tracking-wider text-ink-dim">
                       {item.year}
                     </span>
                     {interlude && (
-                      <span className="font-mono text-[11px] tracking-[0.16em] text-ink-faint">
+                      <span className="font-mono text-[12px] tracking-[0.16em] text-ink-faint">
                         [ {t("interlude")} ]
                       </span>
                     )}
@@ -260,7 +260,7 @@ const Work = ({ params }: { params: Params }) => {
                       aria-hidden
                       className="rule-leader hidden flex-1 self-center sm:block"
                     />
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+                    <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
                       CH {String(index + 1).padStart(2, "0")}
                     </span>
                   </div>
@@ -279,7 +279,7 @@ const Work = ({ params }: { params: Params }) => {
 
           {loading && workDatas.length === 0 && (
             <div className="frame frame-flat frame-hidden-edge p-8">
-              <span className="block font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+              <span className="block font-mono text-[11px] tracking-[0.2em] text-ink-faint">
                 CH 01
               </span>
             </div>
@@ -287,7 +287,7 @@ const Work = ({ params }: { params: Params }) => {
 
           {!loading && workDatas.length === 0 && (
             <div className="frame frame-flat frame-hidden-edge p-8">
-              <p className="font-mono text-[12px] text-ink-faint">
+              <p className="font-mono text-[13px] text-ink-faint">
                 {error ? t("error") : t("empty")}
               </p>
             </div>

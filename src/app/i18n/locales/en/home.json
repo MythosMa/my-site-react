@@ -14,8 +14,7 @@
     "cta1": "Experience",
     "cta2": "Projects",
     "plate": {
-      "label": "Frame-by-frame animation of a mobile game HUD being drawn, 12 frames, click to advance",
-      "caption": "A mobile game HUD on a drafting sheet · 12 frames · click to step"
+      "label": "Frame-by-frame animation of a mobile game HUD being drawn, 12 frames, click to advance"
     }
   },
   "stats": {

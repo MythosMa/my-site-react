@@ -78,7 +78,7 @@ const Project = ({ params }: { params: Params }) => {
     <div className="section-shell pt-14 pb-16 md:pt-20">
       {/* ============ 页头 ============ */}
       <div className="flex items-baseline gap-4">
-        <span className="font-mono text-[11px] tracking-[0.22em] text-ink-faint">
+        <span className="font-mono text-[12px] tracking-[0.22em] text-ink-faint">
           SHEET 03 / 05
         </span>
         <span aria-hidden className="rule-leader self-center flex-1" />
@@ -96,7 +96,7 @@ const Project = ({ params }: { params: Params }) => {
       >
         {t("title")}
       </motion.h1>
-      <p className="mt-5 max-w-[62ch] text-[14px] leading-7 text-ink-dim">
+      <p className="mt-5 max-w-[62ch] text-[15px] leading-7 text-ink-dim">
         {t("subtitle")}
       </p>
 
@@ -104,14 +104,14 @@ const Project = ({ params }: { params: Params }) => {
       {groups.map((group, groupIndex) => (
         <section key={group.key} className="mt-14 md:mt-16">
           <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-hairline pb-3">
-            <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+            <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
               G{String(groupIndex + 1).padStart(2, "0")}
             </span>
             <h2 className="font-display text-[18px] font-black text-ink md:text-[20px]">
               {t(`group.${group.key}`)}
             </h2>
             <span aria-hidden className="rule-leader hidden flex-1 self-center sm:block" />
-            <span className="font-mono text-[11px] text-ink-faint">
+            <span className="font-mono text-[12px] text-ink-faint">
               {String(group.items.length).padStart(2, "0")}
             </span>
           </div>
@@ -153,7 +153,7 @@ const Project = ({ params }: { params: Params }) => {
                             className="h-6 w-6"
                           />
                         </span>
-                        <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                        <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
                           {String(index).padStart(2, "0")}
                         </span>
                       </div>
@@ -162,7 +162,7 @@ const Project = ({ params }: { params: Params }) => {
                         {item.name}
                       </h3>
                       {description && (
-                        <p className="mt-3 flex-1 text-[13px] leading-6 text-ink-dim">
+                        <p className="mt-3 flex-1 text-[14px] leading-6 text-ink-dim">
                           {description}
                         </p>
                       )}
@@ -172,7 +172,7 @@ const Project = ({ params }: { params: Params }) => {
                           {tags.map((tag) => (
                             <span
                               key={tag}
-                              className="border border-hairline px-2 py-0.5 font-mono text-[11px] text-ink-dim transition-colors duration-300 group-hover:border-signal-dim"
+                              className="border border-hairline px-2 py-0.5 font-mono text-[12px] text-ink-dim transition-colors duration-300 group-hover:border-signal-dim"
                             >
                               {tag}
                             </span>
@@ -180,7 +180,7 @@ const Project = ({ params }: { params: Params }) => {
                         </div>
                       )}
 
-                      <span className="mt-6 flex items-center gap-3 border-t border-hairline-soft pt-4 font-mono text-[11px] tracking-[0.16em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                      <span className="mt-6 flex items-center gap-3 border-t border-hairline-soft pt-4 font-mono text-[12px] tracking-[0.16em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
                         {t("playNow")}
                         <span
                           aria-hidden
@@ -207,7 +207,7 @@ const Project = ({ params }: { params: Params }) => {
               key={`skeleton-${index}`}
               className="frame frame-flat frame-hidden-edge h-[200px] p-6"
             >
-              <span className="block font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+              <span className="block font-mono text-[11px] tracking-[0.2em] text-ink-faint">
                 {String(index + 1).padStart(2, "0")}
               </span>
             </div>
@@ -217,7 +217,7 @@ const Project = ({ params }: { params: Params }) => {
 
       {!loading && data.length === 0 && (
         <div className="frame frame-flat frame-hidden-edge mt-14 p-8">
-          <p className="font-mono text-[12px] text-ink-faint">
+          <p className="font-mono text-[13px] text-ink-faint">
             {error ? t("error") : t("empty")}
           </p>
         </div>

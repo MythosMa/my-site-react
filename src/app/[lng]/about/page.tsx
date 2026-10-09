@@ -58,7 +58,7 @@ const About = ({ params }: { params: Params }) => {
     <div className="section-shell pt-14 pb-16 md:pt-20">
       {/* ============ 页头 ============ */}
       <div className="flex items-baseline gap-4">
-        <span className="font-mono text-[11px] tracking-[0.22em] text-ink-faint">
+        <span className="font-mono text-[12px] tracking-[0.22em] text-ink-faint">
           SHEET 05 / 05
         </span>
         <span aria-hidden className="rule-leader self-center flex-1" />
@@ -89,7 +89,7 @@ const About = ({ params }: { params: Params }) => {
       {/* ============ 技术栈爆炸图 ============ */}
       <motion.section {...rise()} className="mt-16 md:mt-20">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-hairline pb-3">
-          <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
             PLATE 01
           </span>
           <h2 className="font-display text-[18px] font-black text-ink md:text-[20px]">
@@ -99,9 +99,6 @@ const About = ({ params }: { params: Params }) => {
             aria-hidden
             className="rule-leader hidden flex-1 self-center sm:block"
           />
-          <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
-            {t("stackNote")}
-          </span>
         </div>
 
         {/* 装配轴线固定在左边，每层往右错开一点，引线把层挂回轴线 */}
@@ -142,7 +139,7 @@ const About = ({ params }: { params: Params }) => {
                 />
                 <div className="frame px-4 py-3.5 md:px-5">
                   <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-                    <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                    <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
                       L{index + 1}
                     </span>
                     <span className="font-display text-[15px] font-bold text-ink">
@@ -152,11 +149,11 @@ const About = ({ params }: { params: Params }) => {
                       aria-hidden
                       className="rule-leader hidden flex-1 self-center md:block"
                     />
-                    <span className="font-mono text-[11px] text-ink-faint">
+                    <span className="font-mono text-[12px] text-ink-faint">
                       {t(`stack.${index + 1}.span`)}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[12px] leading-5 text-ink-dim">
+                  <p className="mt-1.5 text-[13px] leading-6 text-ink-dim">
                     {t(`stack.${index + 1}.note`)}
                   </p>
                 </div>
@@ -169,7 +166,7 @@ const About = ({ params }: { params: Params }) => {
       {/* ============ 轨迹表 ============ */}
       <motion.section {...rise()} className="mt-16 md:mt-20">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-hairline pb-3">
-          <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
             PLATE 02
           </span>
           <h2 className="font-display text-[18px] font-black text-ink md:text-[20px]">
@@ -181,7 +178,7 @@ const About = ({ params }: { params: Params }) => {
           />
           <Link
             href={`/${lng}/work`}
-            className="font-mono text-[11px] tracking-[0.16em] text-ink-dim transition-colors duration-300 hover:text-signal"
+            className="font-mono text-[12px] tracking-[0.16em] text-ink-dim transition-colors duration-300 hover:text-signal"
           >
             {t("timelineMore")} ↗
           </Link>
@@ -206,14 +203,14 @@ const About = ({ params }: { params: Params }) => {
               className="group flex flex-col gap-1 border-b border-hairline-soft py-3.5 transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface/70 sm:flex-row sm:items-baseline sm:gap-5"
             >
               <span className="flex shrink-0 items-baseline gap-3 sm:w-[132px]">
-                <span className="font-mono text-[10px] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                <span className="font-mono text-[11px] text-ink-faint transition-colors duration-300 group-hover:text-signal">
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <span className="font-mono text-[12px] text-ink-dim">
+                <span className="font-mono text-[13px] text-ink-dim">
                   {item.period}
                 </span>
               </span>
-              <span className="text-[14px] leading-6 text-ink">{item.role}</span>
+              <span className="text-[15px] leading-6 text-ink">{item.role}</span>
             </motion.div>
           ))}
         </div>
@@ -222,7 +219,7 @@ const About = ({ params }: { params: Params }) => {
       {/* ============ 旁注 ============ */}
       <motion.section {...rise()} className="mt-16 md:mt-20">
         <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-hairline pb-3">
-          <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
             PLATE 03
           </span>
           <h2 className="font-display text-[18px] font-black text-ink md:text-[20px]">
@@ -248,12 +245,12 @@ const About = ({ params }: { params: Params }) => {
                   })}
               className="group border-b border-hairline-soft py-4 transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface/70 sm:flex sm:gap-5"
             >
-              <span className="font-mono text-[10px] text-ink-faint transition-colors duration-300 group-hover:text-signal sm:w-[132px] sm:shrink-0 sm:pt-1">
+              <span className="font-mono text-[11px] text-ink-faint transition-colors duration-300 group-hover:text-signal sm:w-[132px] sm:shrink-0 sm:pt-1">
                 N{String(index + 1).padStart(2, "0")}
               </span>
               <div className="mt-1.5 sm:mt-0 sm:flex-1">
                 <h3 className="text-[15px] font-bold text-ink">{fact.title}</h3>
-                <p className="mt-1.5 max-w-[64ch] text-[13px] leading-6 text-ink-dim">
+                <p className="mt-1.5 max-w-[64ch] text-[14px] leading-6 text-ink-dim">
                   {fact.description}
                 </p>
               </div>
@@ -265,7 +262,7 @@ const About = ({ params }: { params: Params }) => {
       {/* ============ 联系 ============ */}
       <motion.section {...rise()} className="frame frame-flat mt-16 p-6 md:mt-20 md:p-9">
         <div className="flex items-baseline gap-4 border-b border-hairline-soft pb-3">
-          <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
             CONTACT
           </span>
           <span
@@ -277,7 +274,7 @@ const About = ({ params }: { params: Params }) => {
         <h2 className="mt-6 font-display text-[22px] leading-tight font-black text-ink md:text-[26px]">
           {t("contact.title")}
         </h2>
-        <p className="mt-3 max-w-[56ch] text-[13px] leading-6 text-ink-dim">
+        <p className="mt-3 max-w-[56ch] text-[14px] leading-6 text-ink-dim">
           {t("contact.subtitle")}
         </p>
 
@@ -286,17 +283,17 @@ const About = ({ params }: { params: Params }) => {
             href="mailto:mythosmayuan@gmail.com"
             className="group flex items-baseline gap-4 border-b border-hairline-soft py-3.5"
           >
-            <span className="w-14 shrink-0 font-mono text-[10px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+            <span className="w-14 shrink-0 font-mono text-[11px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
               EMAIL
             </span>
-            <span className="text-[14px] text-ink-dim transition-colors duration-300 group-hover:text-signal">
+            <span className="text-[15px] text-ink-dim transition-colors duration-300 group-hover:text-signal">
               mythosmayuan@gmail.com
             </span>
             <span
               aria-hidden
               className="rule-leader hidden flex-1 self-center sm:block"
             />
-            <span className="font-mono text-[11px] text-ink-faint transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <span className="font-mono text-[12px] text-ink-faint transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
               ↗
             </span>
           </a>
@@ -306,17 +303,17 @@ const About = ({ params }: { params: Params }) => {
             rel="noreferrer"
             className="group flex items-baseline gap-4 py-3.5"
           >
-            <span className="w-14 shrink-0 font-mono text-[10px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+            <span className="w-14 shrink-0 font-mono text-[11px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
               CODE
             </span>
-            <span className="text-[14px] text-ink-dim transition-colors duration-300 group-hover:text-signal">
+            <span className="text-[15px] text-ink-dim transition-colors duration-300 group-hover:text-signal">
               github.com/MythosMa
             </span>
             <span
               aria-hidden
               className="rule-leader hidden flex-1 self-center sm:block"
             />
-            <span className="font-mono text-[11px] text-ink-faint transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+            <span className="font-mono text-[12px] text-ink-faint transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
               ↗
             </span>
           </a>

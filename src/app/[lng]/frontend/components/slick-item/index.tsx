@@ -26,7 +26,7 @@ const SlickItem = ({
               {descriptionList.map((item, index) => (
                 <li
                   key={`slick-item-desd-${index}`}
-                  className="relative pl-4 text-[12px] leading-5 text-ink-dim"
+                  className="relative pl-4 text-[13px] leading-6 text-ink-dim"
                 >
                   <span
                     aria-hidden

@@ -6,7 +6,6 @@
     "3": "In 2014 and 2015 I taught game development and wrote the C++ / Cocos2d-x curriculum. Outside work I build small games and algorithm demos. The backend of this site is my own Rust code; the work history and project data you see here come from it."
   },
   "stackTitle": "Stack",
-  "stackNote": "in the order I picked them up",
   "stack": {
     "1": {
       "span": "2011 / 2014",
@@ -36,11 +35,26 @@
   "timelineTitle": "Track",
   "timelineMore": "Full history",
   "timeline": {
-    "1": { "period": "2011 / 2014", "role": "Game client developer · Huayi Tianxin (Beijing)" },
-    "2": { "period": "2014 / 2015", "role": "Game dev instructor & project lead · Jade Education / Tianyu Xingbang (Beijing)" },
-    "3": { "period": "2017 / 2021", "role": "Game & frontend developer · Anren Mindz (online education)" },
-    "4": { "period": "2021 / 2023", "role": "Frontend developer · Mobile Now (brand sites / mini programs)" },
-    "5": { "period": "2023 / 2026", "role": "Frontend developer · Xianhui Intelligence (warehouse back office)" }
+    "1": {
+      "period": "2011 / 2014",
+      "role": "Game client developer · Huayi Tianxin (Beijing)"
+    },
+    "2": {
+      "period": "2014 / 2015",
+      "role": "Game dev instructor & project lead · Jade Education / Tianyu Xingbang (Beijing)"
+    },
+    "3": {
+      "period": "2017 / 2021",
+      "role": "Game & frontend developer · Anren Mindz (online education)"
+    },
+    "4": {
+      "period": "2021 / 2023",
+      "role": "Frontend developer · Mobile Now (brand sites / mini programs)"
+    },
+    "5": {
+      "period": "2023 / 2026",
+      "role": "Frontend developer · Xianhui Intelligence (warehouse back office)"
+    }
   },
   "factsTitle": "Things that didn't fit the résumé",
   "facts": {

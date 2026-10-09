@@ -157,22 +157,22 @@ const LAYERS: ((active: boolean) => React.ReactNode)[] = [
       fontFamily="var(--font-mono)"
       letterSpacing="0.14em"
     >
-      <text x={30} y={215} fontSize={10}>
+      <text x={30} y={215} fontSize={11}>
         GAME HUD
       </text>
-      <text x={30} y={236} fontSize={9}>
+      <text x={30} y={236} fontSize={10}>
         SCALE 1:1
       </text>
-      <text x={208} y={215} fontSize={10}>
+      <text x={208} y={215} fontSize={11}>
         SHEET 01 / 05
       </text>
-      <text x={208} y={236} fontSize={9}>
+      <text x={208} y={236} fontSize={10}>
         2011 / 2026
       </text>
-      <text x={70} y={36} fontSize={9}>
+      <text x={70} y={36} fontSize={10}>
         PLATE 01
       </text>
-      <text x={172} y={182} fontSize={9}>
+      <text x={172} y={182} fontSize={10}>
         200
       </text>
     </g>
@@ -193,12 +193,10 @@ const LAYERS: ((active: boolean) => React.ReactNode)[] = [
 
 const SheetDraw = ({
   label,
-  caption,
   reduce,
   className = "",
 }: {
   label: string;
-  caption: string;
   reduce: boolean;
   className?: string;
 }) => {
@@ -239,11 +237,10 @@ const SheetDraw = ({
       </button>
 
       <figcaption className="mt-4 flex items-baseline gap-3 border-t border-hairline-soft pt-3">
-        <span className="font-mono text-[10px] tracking-[0.2em] text-signal">
+        <span className="font-mono text-[11px] tracking-[0.2em] text-signal">
           F{String(frame + 1).padStart(2, "0")} / {FRAME_COUNT}
         </span>
         <span aria-hidden className="rule-leader flex-1 self-center" />
-        <span className="text-[11px] text-ink-faint">{caption}</span>
       </figcaption>
     </figure>
   );

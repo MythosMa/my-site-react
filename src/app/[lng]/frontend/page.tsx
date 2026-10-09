@@ -89,7 +89,7 @@ const Frontend = ({ params }: { params: Params }) => {
     <div key={key} className="h-full w-full p-2.5">
       <div className="frame frame-flat flex h-full w-full flex-col">
         <span className="flex items-baseline gap-3 border-b border-hairline-soft px-4 py-2.5">
-          <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
             {String(index + 1).padStart(2, "0")}
           </span>
           <span aria-hidden className="rule-leader flex-1 self-center" />
@@ -102,7 +102,7 @@ const Frontend = ({ params }: { params: Params }) => {
   return (
     <div className="section-shell pt-14 pb-16 md:pt-20">
       <div className="flex items-baseline gap-4">
-        <span className="font-mono text-[11px] tracking-[0.22em] text-ink-faint">
+        <span className="font-mono text-[12px] tracking-[0.22em] text-ink-faint">
           SHEET 04 / 05
         </span>
         <span aria-hidden className="rule-leader self-center flex-1" />
@@ -120,7 +120,7 @@ const Frontend = ({ params }: { params: Params }) => {
       >
         {t("title")}
       </motion.h1>
-      <p className="mt-5 max-w-[62ch] text-[14px] leading-7 text-ink-dim">
+      <p className="mt-5 max-w-[62ch] text-[15px] leading-7 text-ink-dim">
         {t("tip")}
       </p>
 

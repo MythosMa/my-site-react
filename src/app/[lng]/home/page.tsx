@@ -75,7 +75,7 @@ const Home = ({ params }: { params: Params }) => {
       {/* ============ 首屏 ============ */}
       <section className="section-shell flex flex-col pt-14 pb-14 md:min-h-[calc(100svh-58px)] md:justify-center md:pt-10 md:pb-10">
         <div className="flex items-baseline gap-4">
-          <span className="font-mono text-[11px] tracking-[0.22em] text-ink-faint">
+          <span className="font-mono text-[12px] tracking-[0.22em] text-ink-faint">
             SHEET 01 / 05
           </span>
           <motion.span
@@ -83,12 +83,12 @@ const Home = ({ params }: { params: Params }) => {
             className="rule-leader self-center flex-1 origin-left"
             {...(reduce ? {} : { initial: { scaleX: 0 }, animate: { scaleX: 1 }, transition: { duration: 1.1, delay: 0.15, ease: EASE } })}
           />
-          <span className="font-mono text-[11px] tracking-[0.22em] text-ink-faint">
+          <span className="font-mono text-[12px] tracking-[0.22em] text-ink-faint">
             2011 / 2026
           </span>
         </div>
 
-        <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-center lg:gap-16">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)] lg:items-center lg:gap-16">
           <div>
             <h1 className="mt-8 font-display text-[38px] leading-[1.06] font-black tracking-[-0.01em] md:mt-10 md:text-[64px]">
               <span className="block overflow-hidden pb-[0.08em]">
@@ -104,7 +104,7 @@ const Home = ({ params }: { params: Params }) => {
             </h1>
 
             <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
-              <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+              <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
                 {t("hero.roleLabel")}
               </span>
               <span aria-hidden className="rule-leader hidden w-14 self-center sm:block" />
@@ -137,7 +137,7 @@ const Home = ({ params }: { params: Params }) => {
               className="mt-9 flex flex-wrap items-center gap-x-8 gap-y-4"
             >
               <Link href={`/${lng}/work`} className="frame group px-6 py-3">
-                <span className="flex items-center gap-3 text-[14px] text-ink">
+                <span className="flex items-center gap-3 text-[15px] text-ink">
                   <span aria-hidden className="reg-cross text-signal" />
                   {t("hero.cta1")}
                   <span
@@ -150,7 +150,7 @@ const Home = ({ params }: { params: Params }) => {
               </Link>
               <Link
                 href={`/${lng}/project`}
-                className="border-b border-dotted border-ink-faint pb-1 text-[14px] text-ink-dim transition-colors duration-300 hover:border-solid hover:border-signal hover:text-signal"
+                className="border-b border-dotted border-ink-faint pb-1 text-[15px] text-ink-dim transition-colors duration-300 hover:border-solid hover:border-signal hover:text-signal"
               >
                 {t("hero.cta2")}
               </Link>
@@ -160,14 +160,13 @@ const Home = ({ params }: { params: Params }) => {
           <SheetDraw
             reduce={!!reduce}
             label={t("hero.plate.label")}
-            caption={t("hero.plate.caption")}
             className="w-full max-w-[320px] sm:max-w-[380px] lg:max-w-none"
           />
         </div>
 
         <div className="mt-14 hidden items-center gap-4 md:mt-auto md:flex md:pt-16">
           <span aria-hidden className="scroll-cue" />
-          <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+          <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
             SCROLL
           </span>
         </div>
@@ -182,10 +181,10 @@ const Home = ({ params }: { params: Params }) => {
               {...rise(index * 0.07)}
               className="group border-r border-b border-hairline-soft px-4 py-4 transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 last:col-span-2 md:border-b-0 md:last:col-span-1"
             >
-              <span className="block font-mono text-[10px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+              <span className="block font-mono text-[11px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="mt-2 block text-[13px] leading-5 text-ink-dim transition-colors duration-300 group-hover:text-ink">
+              <span className="mt-2 block text-[14px] leading-6 text-ink-dim transition-colors duration-300 group-hover:text-ink">
                 {role}
               </span>
             </motion.li>
@@ -202,7 +201,7 @@ const Home = ({ params }: { params: Params }) => {
               {...rise(index * 0.08)}
               className="group border-r border-b border-hairline-soft px-4 py-6 transition-colors duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 md:px-6"
             >
-              <span className="font-mono text-[10px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+              <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
                 {String(index + 1).padStart(2, "0")}
               </span>
               <span className="mt-3 block font-display text-[40px] leading-none font-black text-ink md:text-[54px]">
@@ -212,7 +211,7 @@ const Home = ({ params }: { params: Params }) => {
                   className="font-display text-ink"
                 />
               </span>
-              <span className="mt-3 block text-[12px] text-ink-dim">
+              <span className="mt-3 block text-[13px] text-ink-dim">
                 {stat.label}
               </span>
             </motion.div>
@@ -233,12 +232,12 @@ const Home = ({ params }: { params: Params }) => {
             />
             <Link
               href={`/${lng}/project`}
-              className="font-mono text-[11px] tracking-[0.18em] text-ink-dim transition-colors duration-300 hover:text-signal"
+              className="font-mono text-[12px] tracking-[0.18em] text-ink-dim transition-colors duration-300 hover:text-signal"
             >
               {t("projects.more")} ↗
             </Link>
           </div>
-          <p className="mt-3 max-w-[62ch] text-[13px] leading-6 text-ink-faint">
+          <p className="mt-3 max-w-[62ch] text-[14px] leading-6 text-ink-faint">
             {t("projects.tip")}
           </p>
         </motion.div>
@@ -250,7 +249,7 @@ const Home = ({ params }: { params: Params }) => {
                   key={`skeleton-${index}`}
                   className="frame frame-flat frame-hidden-edge h-[132px] p-5"
                 >
-                  <span className="block font-mono text-[10px] tracking-[0.2em] text-ink-faint">
+                  <span className="block font-mono text-[11px] tracking-[0.2em] text-ink-faint">
                     {String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
@@ -268,18 +267,18 @@ const Home = ({ params }: { params: Params }) => {
                       rel="noreferrer"
                       className="frame group flex h-full flex-col p-5"
                     >
-                      <span className="block font-mono text-[10px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                      <span className="block font-mono text-[11px] tracking-[0.2em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       <span className="mt-4 block text-[15px] text-ink">
                         {item.name}
                       </span>
                       {item.tags && item.tags.length > 0 && (
-                        <span className="mt-2 block font-mono text-[11px] text-ink-faint">
+                        <span className="mt-2 block font-mono text-[12px] text-ink-faint">
                           {item.tags.join(" / ")}
                         </span>
                       )}
-                      <span className="mt-auto flex items-center gap-3 pt-5 font-mono text-[11px] tracking-[0.16em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
+                      <span className="mt-auto flex items-center gap-3 pt-5 font-mono text-[12px] tracking-[0.16em] text-ink-faint transition-colors duration-300 group-hover:text-signal">
                         {t("projects.open")}
                         <span
                           aria-hidden
@@ -296,7 +295,7 @@ const Home = ({ params }: { params: Params }) => {
 
           {!loading && data.length === 0 && (
             <div className="frame frame-flat frame-hidden-edge col-span-full p-8">
-              <p className="font-mono text-[12px] text-ink-faint">
+              <p className="font-mono text-[13px] text-ink-faint">
                 {error ? t("projects.error") : t("projects.empty")}
               </p>
             </div>
