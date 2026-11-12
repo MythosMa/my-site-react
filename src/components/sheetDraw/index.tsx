@@ -241,6 +241,13 @@ const SheetDraw = ({
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
             >
+              <line
+                x1="80"
+                y1="52"
+                x2="280"
+                y2="52"
+                className="sheet-draw-live-scan"
+              />
               <circle
                 cx="104"
                 cy="120"

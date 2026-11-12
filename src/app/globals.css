@@ -299,6 +299,12 @@
   }
 
   /* 完成后的 HUD 进入低频运行态：只动状态标记，不改变图纸几何。 */
+  .sheet-draw-live-scan {
+    opacity: 0;
+    stroke-width: 1.5;
+    animation: sheet-draw-scan 2.4s linear infinite;
+  }
+
   .sheet-draw-live-pulse {
     transform-box: fill-box;
     transform-origin: center;
@@ -307,6 +313,23 @@
 
   .sheet-draw-live-blink {
     animation: sheet-draw-blink 1.8s steps(1) infinite;
+  }
+}
+
+@keyframes sheet-draw-scan {
+  0% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+  12% {
+    opacity: 0.85;
+  }
+  78% {
+    opacity: 0.45;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(94px);
   }
 }
 
@@ -372,6 +395,7 @@
     opacity: 0.5;
     transform: translateY(20px);
   }
+  .sheet-draw-live-scan,
   .sheet-draw-live-pulse,
   .sheet-draw-live-blink {
     animation: none;
