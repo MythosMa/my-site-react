@@ -201,12 +201,22 @@ const SheetDraw = ({
   className?: string;
 }) => {
   const [frame, setFrame] = useState(reduce ? FRAME_COUNT - 1 : 0);
+  const [runtimeTick, setRuntimeTick] = useState(0);
   const advance = useCallback(
     () => setFrame((prev) => (prev + 1) % FRAME_COUNT),
     []
   );
 
   /* setState 一律在定时器回调里，effect 体内不同步调用（react-hooks/set-state-in-effect） */
+  useEffect(() => {
+    if (reduce || frame !== FRAME_COUNT - 1) return;
+    const timer = window.setInterval(
+      () => setRuntimeTick((prev) => (prev + 1) % 4),
+      900
+    );
+    return () => window.clearInterval(timer);
+  }, [frame, reduce]);
+
   useEffect(() => {
     if (reduce) return;
     const timer = window.setTimeout(
@@ -215,6 +225,8 @@ const SheetDraw = ({
     );
     return () => window.clearTimeout(timer);
   }, [frame, reduce, advance]);
+
+  const runtimePhase = runtimeTick % 4;
 
   return (
     <figure className={className}>
@@ -248,11 +260,24 @@ const SheetDraw = ({
                 y2="52"
                 className="sheet-draw-live-scan"
               />
+              <rect
+                x="112"
+                y="61"
+                width={runtimePhase === 3 ? 38 : runtimePhase === 2 ? 48 : 58}
+                height="7"
+                className="sheet-draw-live-meter"
+              />
               <circle
                 cx="104"
                 cy="120"
                 r="22"
                 className="sheet-draw-live-pulse"
+              />
+              <circle
+                cx={runtimePhase % 2 === 0 ? 104 : 109}
+                cy={runtimePhase === 3 ? 116 : 120}
+                r="3"
+                className="sheet-draw-live-stick"
               />
               <circle
                 cx="266"
@@ -262,6 +287,11 @@ const SheetDraw = ({
                 stroke="none"
                 className="sheet-draw-live-blink"
               />
+              <g className={`sheet-draw-live-skills phase-${runtimePhase}`}>
+                <rect x="200" y="118" width="20" height="20" />
+                <rect x="226" y="118" width="20" height="20" />
+                <rect x="252" y="118" width="20" height="20" />
+              </g>
             </g>
           )}
         </svg>

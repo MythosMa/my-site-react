@@ -314,7 +314,40 @@
   .sheet-draw-live-blink {
     animation: sheet-draw-blink 1.8s steps(1) infinite;
   }
+
+  .sheet-draw-live-stick {
+    fill: var(--color-signal);
+    stroke: none;
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 300ms var(--ease-atlas);
+  }
+
+  .sheet-draw-live-meter {
+    fill: var(--color-signal);
+    stroke: none;
+    opacity: 0.7;
+    transition: opacity 400ms var(--ease-atlas);
+  }
+
+  .sheet-draw-live-skills rect {
+    fill: var(--color-signal);
+    fill-opacity: 0.08;
+    stroke: var(--color-signal);
+    stroke-width: 1;
+    transition:
+      fill-opacity 300ms var(--ease-atlas),
+      stroke-width 300ms var(--ease-atlas);
+  }
+
+  .sheet-draw-live-skills.phase-1 rect:first-child,
+  .sheet-draw-live-skills.phase-2 rect:nth-child(2),
+  .sheet-draw-live-skills.phase-3 rect:nth-child(3) {
+    fill-opacity: 0.55;
+    stroke-width: 2;
+  }
 }
+
 
 @keyframes sheet-draw-scan {
   0% {
@@ -397,7 +430,10 @@
   }
   .sheet-draw-live-scan,
   .sheet-draw-live-pulse,
-  .sheet-draw-live-blink {
+  .sheet-draw-live-blink,
+  .sheet-draw-live-stick,
+  .sheet-draw-live-meter,
+  .sheet-draw-live-skills {
     animation: none;
     opacity: 0.5;
     transform: none;
