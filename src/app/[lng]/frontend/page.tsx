@@ -26,11 +26,13 @@ const Frontend = ({ params }: { params: Params }) => {
     },
     {
       key: "light-button",
+      // 按钮底色提到 hairline 一档，避免在 void 上隐形；
+      // 光色用全站 signal 冷蓝，替换原 demo 的纯蓝
       component: (
         <LightButton
-          buttonColor="#0f0f0f"
-          textColor="f0f0f0"
-          lightColor="#0b34ff"
+          buttonColor="#1e2a3a"
+          textColor="#f0f0f0"
+          lightColor="#7fa8c4"
           text="Test Button"
         />
       ),
