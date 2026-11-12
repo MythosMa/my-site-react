@@ -1,29 +1,34 @@
 {
   "title": "前端特效练习",
-  "tip": "几个纯 CSS 和 JavaScript 的小特效。鼠标移上去或者点一下，看它怎么动；实现方式列在下面。",
+  "tip": "三个可以直接操作的小实验，分别测试反馈、状态和节奏。",
   "twitter-heart": {
     "title": "Twitter 的点赞特效",
+    "state": "CLICK",
+    "hint": "点击图标，观察一次完整的爆发反馈。",
     "description": {
-      "1": "keyframes CSS属性如何工作",
-      "2": "如何操作和制作HTML动画元素",
-      "3": "如何结合JavaScript、HTML和CSS",
-      "4": "点击上面的图标查看效果"
+      "1": "CSS keyframes",
+      "2": "React 合成事件",
+      "3": "CSS 状态切换"
     }
   },
   "light-button": {
     "title": "光效按钮",
+    "state": "HOVER",
+    "hint": "移动指针，观察光线跟随位置变化。",
     "description": {
       "1": "CSS 自定义属性",
-      "2": "CSS 计算属性",
-      "3": "将鼠标移入按钮查看效果"
+      "2": "CSS calc()",
+      "3": "指针位置映射"
     }
   },
   "square-loading": {
     "title": "方块加载动画",
+    "state": "LOOP",
+    "hint": "悬停，观察循环节奏发生变化。",
     "description": {
-      "1": "CSS 动画基础",
-      "2": "纯 CSS 实现加载动画",
-      "3": "鼠标移入动画发生变化"
+      "1": "CSS animation",
+      "2": "transform",
+      "3": "悬停状态"
     }
   }
 }

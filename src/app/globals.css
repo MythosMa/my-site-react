@@ -340,36 +340,6 @@
   }
 }
 
-/* react-slick 覆写：让 slide 撑满外层容器高度。
-   这里刻意不进 layer——slick 自己的 CSS 是无层级的，进 layer 就会被它盖掉。
-   用 .frontend-slider 提升一级特异性，避免依赖样式表加载顺序 */
-.frontend-slider .slick-list,
-.frontend-slider .slick-track,
-.frontend-slider .slick-slide,
-.frontend-slider .slick-slide > div {
-  height: 100%;
-}
-
-.frontend-slider .slick-prev::before,
-.frontend-slider .slick-next::before {
-  color: var(--color-ink-dim);
-}
-
-/* slick 默认把箭头挂在容器外侧（left/right: -25px），会造成移动端横向溢出 */
-.frontend-slider .slick-prev {
-  left: 10px;
-  z-index: 2;
-}
-
-.frontend-slider .slick-next {
-  right: 10px;
-  z-index: 2;
-}
-
-.frontend-slider .slick-disabled {
-  opacity: 0.25;
-}
-
 @utility text-balance {
   text-wrap: balance;
 }

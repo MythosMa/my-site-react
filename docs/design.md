@@ -471,12 +471,10 @@ v9.1 那个位置写的是 `ATLAS`——那是我给这套视觉语言起的内�
   骨架屏和空态用 `.frame-flat`（它们不可点，不该有上浮暗示）。
 
 ### 04 Frontend
-- 结构没动（保留 react-slick 与三个 demo），只换皮：玻璃容器换成 `.frame.frame-flat`
-  （大帧不上浮，见 §5），每帧加一条编号 title block 行，渐变分隔线换成 hairline，列表记号换成方点。
-- `slidesToShow` 自己用 `useSyncExternalStore` 算（1 / 2 / 3 按 768 / 1280 断点）。
-  react-slick 的 `responsive` 只在 resize **跨**断点时生效，首屏不应用，直接写会首屏错列数。
-- 顺手修了一个真 bug：原来写 `descriptionList && descriptionList.length && (<ul>…)`，
-  数组为空时 React 会把 `0` 渲染到页面上。
+- 三个 demo 现在作为三个同时可见的交互实验板，不再用轮播隐藏内容：`EXP 01` 点击反馈、`EXP 02` 鼠标跟随、`EXP 03` 循环节奏。
+  每块保留 `.frame.frame-flat` 和编号 title block，实验状态与操作提示放在帧头和内容区。
+- 桌面端三列，移动端单列；每个实验板至少保留 480px 高度，让 demo 本体和说明有稳定空间。
+- demo 本身的实现不改，仍然保留 Twitter 爱心爆炸、流光按钮和方块 loading；页面只负责把它们组织成可直接操作的实验集合。
 
 ### 05 About
 - **不留头像位**（用户明确要求：只显示经历）。
