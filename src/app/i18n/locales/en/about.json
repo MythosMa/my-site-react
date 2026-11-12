@@ -3,7 +3,7 @@
   "intro": {
     "1": "I'm Mythos Ma, a frontend engineer. I started in 2011 on standalone mobile game clients: Java / Android first, then several years of C++ and Cocos2d-x, building game UI systems and gameplay modules, plus level-config tooling for the planners.",
     "2": "I moved to frontend in 2017: an online teaching platform, a card-based writing tool, and a cross-platform assessment app on Taro. From 2021 I built brand sites and membership mini programs at Mobile Now, for clients including DFS and Hennessy. From 2023, warehouse back-office systems at Xianhui Intelligence: WMS, WCS, RCS and WES, mostly Vue + TypeScript.",
-    "3": "In 2014 and 2015 I taught game development and wrote the C++ / Cocos2d-x curriculum. Outside work I build small games and algorithm demos. The backend of this site is my own Rust code; the work history and project data you see here come from it."
+    "3": "In 2014 and 2015 I taught game development and wrote the C++ / Cocos2d-x curriculum. Outside work I build small games and algorithm demos."
   },
   "stackTitle": "Stack",
   "stack": {

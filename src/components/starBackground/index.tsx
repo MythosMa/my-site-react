@@ -64,7 +64,8 @@ const StarBackground = () => {
       count: number,
       spread: number,
       size: number,
-      colors: number[]
+      colors: number[],
+      opacity = 0.9
     ) => {
       const positions = new Float32Array(count * 3);
       const colorAttr = new Float32Array(count * 3);
@@ -86,7 +87,7 @@ const StarBackground = () => {
         map: starTexture,
         vertexColors: true,
         transparent: true,
-        opacity: 0.9,
+        opacity,
         sizeAttenuation: true,
         depthWrite: false,
         blending: THREE.AdditiveBlending,
@@ -98,9 +99,11 @@ const StarBackground = () => {
     const PALE = 0x9fb6cc;
     const GRAY = 0x7c8798;
 
-    const far = makeStars(1600, 240, 0.5, [WHITE, WHITE, GRAY]);
-    const mid = makeStars(600, 180, 0.85, [WHITE, GRAY, PALE]);
-    const near = makeStars(140, 140, 1.5, [WHITE, WHITE, PALE, GRAY]);
+    /* 近景粒子刻意压了一档：数量 140→100、尺寸 1.5→1.2、白色占比 1/2→1/4、
+       整层透明度 0.9→0.7。它们是三层里最大、移动最快的，不加限制会抢正文和图纸的注意力 */
+    const far = makeStars(1600, 240, 0.5, [WHITE, WHITE, GRAY], 0.9);
+    const mid = makeStars(600, 180, 0.85, [WHITE, GRAY, PALE], 0.85);
+    const near = makeStars(100, 140, 1.2, [WHITE, PALE, GRAY, GRAY], 0.7);
     scene.add(far, mid, near);
 
     const dispose = () => {

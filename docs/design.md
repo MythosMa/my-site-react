@@ -295,7 +295,7 @@ v9.1 那个位置写的是 `ATLAS`——那是我给这套视觉语言起的内�
 - 时间累积改成手动 clamp（`dt` 上限 0.05s）。原来用 `THREE.Timer` + `visibilitychange`：
   标签页切到后台浏览器会停 rAF，切回来那一帧的 delta 是几十分钟，星星会瞬移。
 
-其余不变：三层粒子（远 1600 / 中 600 / 近 140）、加色混合、圆形 sprite 贴图
+其余不变：三层粒子（远 1600 / 中 600 / 近 100），近景粒子降低尺寸、白色占比和透明度以免抢正文，加色混合、圆形 sprite 贴图
 （**必须挂贴图**，Three.js Points 默认渲染成方块）、鼠标视差 + 滚动视差、
 `powerPreference: "low-power"`、pixelRatio 上限 2、卸载时完整 dispose。
 
