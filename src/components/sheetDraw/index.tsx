@@ -233,6 +233,30 @@ const SheetDraw = ({
           {LAYERS.slice(0, frame + 1).map((layer, index) => (
             <g key={index}>{layer(index === frame)}</g>
           ))}
+          {frame === FRAME_COUNT - 1 && !reduce && (
+            <g
+              aria-hidden
+              fill="none"
+              stroke="var(--color-signal)"
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+            >
+              <circle
+                cx="104"
+                cy="120"
+                r="22"
+                className="sheet-draw-live-pulse"
+              />
+              <circle
+                cx="266"
+                cy="67"
+                r="2"
+                fill="var(--color-signal)"
+                stroke="none"
+                className="sheet-draw-live-blink"
+              />
+            </g>
+          )}
         </svg>
       </button>
 
@@ -241,6 +265,11 @@ const SheetDraw = ({
           F{String(frame + 1).padStart(2, "0")} / {FRAME_COUNT}
         </span>
         <span aria-hidden className="rule-leader flex-1 self-center" />
+        {frame === FRAME_COUNT - 1 && !reduce && (
+          <span className="font-mono text-[10px] tracking-[0.18em] text-ink-faint">
+            LIVE
+          </span>
+        )}
       </figcaption>
     </figure>
   );
