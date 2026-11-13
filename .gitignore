@@ -24,6 +24,10 @@
 .finesse/
 .workbench/
 
+# next dev 自动生成的 agent 说明文件（每次启动会重写）
+AGENTS.md
+CLAUDE.md
+
 # debug
 npm-debug.log*
 yarn-debug.log*
