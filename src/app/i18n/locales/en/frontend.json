@@ -1,0 +1,34 @@
+{
+  "title": "Frontend effects",
+  "tip": "Three small experiments you can operate: feedback, state and rhythm.",
+  "twitter-heart": {
+    "title": "Twitter like animation",
+    "state": "CLICK",
+    "hint": "Click the icon to watch one full burst of feedback.",
+    "description": {
+      "1": "CSS keyframes",
+      "2": "React synthetic events",
+      "3": "CSS state switching"
+    }
+  },
+  "light-button": {
+    "title": "Light effect button",
+    "state": "HOVER",
+    "hint": "Move the pointer to see the light follow its position.",
+    "description": {
+      "1": "CSS custom properties",
+      "2": "CSS calc()",
+      "3": "Pointer position mapping"
+    }
+  },
+  "square-loading": {
+    "title": "Square loading animation",
+    "state": "LOOP",
+    "hint": "Hover to change the rhythm of the loop.",
+    "description": {
+      "1": "CSS animation",
+      "2": "transform",
+      "3": "Hover state"
+    }
+  }
+}

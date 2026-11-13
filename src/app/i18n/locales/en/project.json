@@ -1,0 +1,12 @@
+{
+  "title": "Projects",
+  "subtitle": "Things I wrote after work, mostly small games and algorithm demos. Every one of them runs in the browser.",
+  "group": {
+    "game": "Mini games",
+    "algorithm": "Algorithm visualizations",
+    "other": "Others"
+  },
+  "playNow": "Play",
+  "empty": "The API returned no projects.",
+  "error": "Failed to load the project list."
+}

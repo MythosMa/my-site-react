@@ -1,0 +1,8 @@
+{
+  "title": "Work experience",
+  "subtitle": "From standalone mobile game clients to warehouse back-office systems, in chronological order.",
+  "skills": "Skills",
+  "interlude": "Interlude",
+  "empty": "The API returned no entries.",
+  "error": "Failed to load work history."
+}

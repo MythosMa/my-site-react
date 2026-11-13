@@ -1,0 +1,34 @@
+{
+  "hero": {
+    "title1": "From mobile game clients",
+    "title2": "to warehouse systems",
+    "roleLabel": "Role",
+    "roles": {
+      "1": "Game client developer",
+      "2": "Game dev instructor",
+      "3": "Lead game programmer",
+      "4": "Frontend developer",
+      "5": "Rust backend"
+    },
+    "description": "Started in 2011 on standalone mobile game clients. Since then: online education products, international brand sites, and warehouse back-office systems. Mostly frontend; the backend of this site is my own Rust code.",
+    "cta1": "Experience",
+    "cta2": "Projects",
+    "plate": {
+      "label": "Frame-by-frame animation of a mobile game HUD being drawn, 12 frames, click to advance"
+    }
+  },
+  "stats": {
+    "years": "Years engineering",
+    "projects": "Commercial projects",
+    "languages": "Languages",
+    "companies": "Companies"
+  },
+  "projects": {
+    "title": "Side projects",
+    "more": "All projects",
+    "tip": "Small games and algorithm demos written after work. Click to play.",
+    "open": "Open",
+    "empty": "The API returned no projects.",
+    "error": "Failed to load the project list."
+  }
+}

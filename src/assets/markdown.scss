@@ -1,0 +1,152 @@
+/* Work 页简历正文的暗色适配。
+   这份文件刻意不进 @layer：github-markdown-css 自己是无层级的，
+   进 layer 就会被它盖掉。同理，Tailwind 工具类挂在 .markdown-body 上也会失效，
+   所以字号/行高/间距全部写在这里，用双类名提权。 */
+
+.markdown-body {
+    --bgColor-default: unset !important;
+    --fgColor-default: white !important;
+}
+
+.work-markdown.markdown-body {
+    background: transparent;
+    color: var(--color-ink-dim);
+    font-family: var(--font-display);
+    font-size: 15px;
+    line-height: 1.8;
+
+    h2 {
+        color: var(--color-ink);
+        font-family: var(--font-display);
+        font-size: 20px;
+        font-weight: 800;
+        border-bottom: none;
+        margin-top: 8px;
+    }
+
+    h3 {
+        color: var(--color-ink-faint);
+        font-family: var(--font-mono);
+        font-size: 14px;
+        font-weight: 400;
+        letter-spacing: 0.04em;
+        border-bottom: none;
+        margin-top: 18px;
+    }
+
+    strong {
+        color: var(--color-ink);
+        font-weight: 700;
+    }
+
+    a {
+        color: var(--color-signal);
+        text-decoration: none;
+        border-bottom: 1px dotted var(--color-signal-dim);
+
+        &:hover {
+            border-bottom-style: solid;
+        }
+    }
+
+    hr {
+        height: 1px;
+        border: 0;
+        background: var(--color-hairline);
+        margin: 26px 0;
+    }
+
+    ul,
+    ol {
+        padding-left: 0;
+        list-style: none;
+    }
+
+    ul li,
+    ol li {
+        position: relative;
+        padding-left: 18px;
+        margin-bottom: 7px;
+    }
+
+    /* 无序列表的记号用方点，不用三角/圆点：跟全站的直角语法一致 */
+    ul li::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 0.72em;
+        width: 4px;
+        height: 4px;
+        background: var(--color-ink-faint);
+    }
+
+    ol {
+        counter-reset: atlas-ol;
+    }
+
+    ol li {
+        counter-increment: atlas-ol;
+    }
+
+    ol li::before {
+        content: counter(atlas-ol, decimal-leading-zero);
+        position: absolute;
+        left: 0;
+        top: 0.1em;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--color-ink-faint);
+    }
+
+    blockquote {
+        padding: 0 0 0 14px;
+        border-left: 1px dashed var(--color-hairline);
+        color: var(--color-ink-faint);
+        margin: 18px 0;
+    }
+
+    code {
+        background: rgba(127, 168, 196, 0.08);
+        color: var(--color-signal);
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        border-radius: 0;
+    }
+
+    pre {
+        background: var(--color-abyss);
+        border: 1px solid var(--color-hairline);
+        border-radius: 0;
+
+        code {
+            background: transparent;
+            color: var(--color-ink-dim);
+        }
+    }
+
+    table {
+        border-collapse: collapse;
+
+        th,
+        td {
+            border: 1px solid var(--color-hairline);
+        }
+
+        th {
+            background: var(--color-surface-2);
+            color: var(--color-ink);
+            font-family: var(--font-mono);
+            font-size: 13px;
+            font-weight: 400;
+        }
+
+        tr {
+            background: transparent;
+            border-top: 1px solid var(--color-hairline);
+        }
+
+        tr:nth-child(2n) {
+            background: rgba(15, 21, 32, 0.5);
+        }
+    }
+}
