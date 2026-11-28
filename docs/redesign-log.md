@@ -902,3 +902,31 @@ CDP 实测确认：EXT-01 的 `padding-left` 是 **0px**，EXT-02 / EXT-03 是 *
 - `prefers-reduced-motion` 下不播放脉冲和闪烁，保持静态完整图纸。
 
 这次没有增加粒子、镜头抖动或大幅几何变形，避免首页从工程图纸滑向装饰性动效。
+
+---
+
+## 22. Work 页经历倒序（2026-11-28）
+
+Work 页工作经历从正序（过去 → 现在）改为倒序（最新在最上面）：
+
+- 后端 `/works` 的 SQL 无 ORDER BY，按 id 升序返回；前端原先照接口顺序渲染。现在 `page.tsx` 用 `useMemo` 按 `year` 起始年显式倒序排（`orderedWorks`），不依赖接口返回顺序；后端不动，仅前端发布即生效。
+- 左侧年份导航、章节卡、`CH 0N` 编号、IntersectionObserver 高亮全部改用同一份排序后的列表，顺序与联动保持一致。"人生间章"（2016-2017）随时间线落在 2017-2021 与 2014-2015 之间。
+- 副标题文案同步：cn「按时间顺序排」→「按时间倒序排」；en "in chronological order" → "in reverse chronological order"。
+
+验证：`tsc --noEmit` exit 0、改动文件 `eslint` exit 0、`pnpm build` 15 条路由全绿；用线上接口真实数据模拟排序，结果为 2023-2026 → 2021-2023 → 2017-2021 → 2016-2017 → 2014-2015 → 2012-2014。
+
+---
+
+## 23. Work 页打印样式（2026-11-28）
+
+新增 `src/assets/print.scss`，整份文件只在 `@media print` 内生效，屏幕显示零改动。Work 页现在可以直接打印 / 存 PDF 当简历用：
+
+- **浅色翻面**：打印态下把 `@theme` 全套 token 翻成白纸深墨（signal 落深冷蓝 `#33566b`），线型语法原样保留——实线帧、虚线间章、点线引线在纸面上仍然成立，这正是"选中态灰度下可读"那条规矩的延伸。
+- **三个打印陷阱的处理**：① framer-motion 的 whileInView 元素没滚动到仍是 opacity:0，打印强制落终态（transform 重置只限 `.work-page`，避免拆掉 SVG 表现属性）；② 方点列表记号原为 background 绘制，浏览器默认不打背景，改用 2px border 画实心方点；③ `markdown.scss` 的 `--fgColor-default: white !important` 用 `body .markdown-body` 提权翻回深色，不依赖打包顺序。
+- **屏幕构件不上纸**：header / footer / nav / 星空（新增 `star-field` 类名锚点）/ 噪点层 / 聚光灯 / antd 浮层全部隐藏。
+- **版面**：A4、@page 14mm/12mm；章节允许跨页但标题块 `break-after: avoid` 咬住正文，h2/h3 不孤行，li 不拆行；正文 13px/1.7，技能帧 `break-inside: avoid`。
+- 组件侧只加了锚点类名（`work-page` / `work-skills` / `work-chapters` / `work-chapter` / `star-field`），无屏幕样式变化。
+
+验证：`pnpm build` 15 条路由全绿、eslint exit 0；无头 Chrome 实际打印 `/cn/work` 与 `/en/work` 各 5 页 PDF——文本层确认 CH01=2023-2026 倒序齐全、导航/页脚/备案无泄漏、每个年份仅出现一次；像素统计打印页 73% 白底，屏幕截图 99.6% 暗色未变。预览产物在 `.workbench/work-print-preview*.pdf`（本机目录，不进版本库）。
+
+另：nginx 优化在 server 仓库（`/Users/mayuan/workroom/server/nginx/`）同步修改——HTTP/2、server_tokens off、proxy_hide_header X-Powered-By、gzip、TLSv1.1/3DES/RSA 密钥交换移除、ssl_session_cache、HSTS always；HTTP→HTTPS 301 以注释形式备好未启用。需同步到服务器后 `nginx -t && nginx -s reload` 生效。

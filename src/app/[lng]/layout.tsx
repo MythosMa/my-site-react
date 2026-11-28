@@ -4,6 +4,7 @@ import "@fontsource/azeret-mono/latin-400.css";
 import "@fontsource/azeret-mono/latin-700.css";
 import "@/app/globals.css";
 import "@/assets/styles.scss";
+import "@/assets/print.scss";
 import { languages } from "@/app/i18n/config";
 import { AntdProviders } from "@/app/providers/antdProvider";
 import { ClientCookiesProvider } from "@/app/providers/cookiesProvider";

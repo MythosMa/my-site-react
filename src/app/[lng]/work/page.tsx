@@ -24,6 +24,9 @@ const INTERLUDE_KEYWORDS = ["日本", "流浪"];
 const isInterlude = (work: WorkDTO) =>
   INTERLUDE_KEYWORDS.some((keyword) => work.description.includes(keyword));
 
+/* year 形如 "2023-2026"，取起始年；解析不出年份的记 0，沉底且保持原有相对顺序 */
+const startYear = (year: string) => Number.parseInt(year, 10) || 0;
+
 /* 接口的 value 是权重（120–400），字号就是它唯一诚实的表达方式 */
 const skillTier = (value: number) => {
   if (value >= 300) return "text-[18px] font-bold text-ink";
@@ -103,6 +106,13 @@ const Work = ({ params }: { params: Params }) => {
     }
   }, [fetchWorks]);
 
+  /* 接口按 id 升序（从过去到现在）返回；页面要最新经历在最上面，
+     显式按时间倒序排，不依赖接口的返回顺序 */
+  const orderedWorks = useMemo(
+    () => [...workDatas].sort((a, b) => startYear(b.year) - startYear(a.year)),
+    [workDatas]
+  );
+
   const sectionRefs = useRef<(HTMLElement | null)[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
 
@@ -119,7 +129,7 @@ const Work = ({ params }: { params: Params }) => {
     );
     sectionRefs.current.forEach((node) => node && observer.observe(node));
     return () => observer.disconnect();
-  }, [workDatas]);
+  }, [orderedWorks]);
 
   const scrollToChapter = (index: number) => {
     sectionRefs.current[index]?.scrollIntoView({
@@ -137,7 +147,7 @@ const Work = ({ params }: { params: Params }) => {
       };
 
   return (
-    <div className="section-shell pt-14 pb-16 md:pt-20">
+    <div className="work-page section-shell pt-14 pb-16 md:pt-20">
       {/* ============ 页头 ============ */}
       <div className="flex items-baseline gap-4">
         <span className="font-mono text-[12px] tracking-[0.22em] text-ink-faint">
@@ -164,7 +174,7 @@ const Work = ({ params }: { params: Params }) => {
 
       {/* ============ 技能 ============ */}
       {wordCloudDatas.length > 0 && (
-        <motion.section {...rise} className="frame frame-flat mt-12 p-6 md:p-8">
+        <motion.section {...rise} className="work-skills frame frame-flat mt-12 p-6 md:p-8">
           <div className="flex flex-wrap items-baseline gap-x-4 border-b border-hairline-soft pb-3">
             <span className="font-mono text-[11px] tracking-[0.2em] text-ink-faint">
               PLATE 01
@@ -182,10 +192,10 @@ const Work = ({ params }: { params: Params }) => {
       )}
 
       {/* ============ 章节 ============ */}
-      <div className="mt-14 flex gap-10 md:mt-16">
+      <div className="work-chapters mt-14 flex gap-10 md:mt-16">
         <nav className="sticky top-20 hidden h-fit w-44 shrink-0 md:block">
           <div className="border-l border-hairline py-1 pl-5">
-            {workDatas.map((item, index) => {
+            {orderedWorks.map((item, index) => {
               const active = index === activeIndex;
               return (
                 <button
@@ -229,7 +239,7 @@ const Work = ({ params }: { params: Params }) => {
         </nav>
 
         <div className="min-w-0 flex-1">
-          {workDatas.map((item, index) => {
+          {orderedWorks.map((item, index) => {
             const interlude = isInterlude(item);
             return (
               <motion.section
@@ -238,7 +248,7 @@ const Work = ({ params }: { params: Params }) => {
                   sectionRefs.current[index] = node;
                 }}
                 {...rise}
-                className="mb-10 scroll-mt-20 last:mb-0"
+                className="work-chapter mb-10 scroll-mt-20 last:mb-0"
               >
                 <div
                   data-active={index === activeIndex}
@@ -277,7 +287,7 @@ const Work = ({ params }: { params: Params }) => {
             );
           })}
 
-          {loading && workDatas.length === 0 && (
+          {loading && orderedWorks.length === 0 && (
             <div className="frame frame-flat frame-hidden-edge p-8">
               <span className="block font-mono text-[11px] tracking-[0.2em] text-ink-faint">
                 CH 01
@@ -285,7 +295,7 @@ const Work = ({ params }: { params: Params }) => {
             </div>
           )}
 
-          {!loading && workDatas.length === 0 && (
+          {!loading && orderedWorks.length === 0 && (
             <div className="frame frame-flat frame-hidden-edge p-8">
               <p className="font-mono text-[13px] text-ink-faint">
                 {error ? t("error") : t("empty")}

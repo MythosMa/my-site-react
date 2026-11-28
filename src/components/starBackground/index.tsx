@@ -198,7 +198,7 @@ const StarBackground = () => {
     <div
       ref={containerRef}
       aria-hidden
-      className="pointer-events-none fixed inset-0 z-0"
+      className="star-field pointer-events-none fixed inset-0 z-0"
       style={{
         background:
           "radial-gradient(ellipse 120% 80% at 50% -10%, #0b1018 0%, #05070b 55%, #030407 100%)",

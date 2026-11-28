@@ -1,0 +1,209 @@
+/* ============================================================
+   打印样式 —— 只在 @media print 生效，屏幕显示零改动。
+
+   目标：Work 页是一份能直接打印 / 存 PDF 的简历。
+   原则沿用 ATLAS：纸面上仍然是"图纸"——线型分层保留（实线框、
+   虚线间章、点线引线），只是把明度阶梯翻到白纸上：
+   屏幕是深底浅墨，打印是浅底深墨，层级关系不变。
+
+   三个必须处理的打印陷阱：
+   1. framer-motion 的 whileInView 元素没滚动到就还是 opacity:0，
+      直接打印会丢掉半份简历 —— 必须强制落到终态；
+   2. 浏览器默认不打印 background，方点列表记号是 background 画的，
+      要改用 border 画（border 默认会打印）；
+   3. markdown.scss 的 --fgColor-default: white !important 会盖掉
+      浅色正文 —— 用更高优先级（body 前缀）翻回深色。
+
+   本文件刻意不进 @layer：要盖住 Tailwind 各层与无层级的
+   github-markdown-css / markdown.scss。
+   ============================================================ */
+
+@media print {
+  /* ---------- 页面 ---------- */
+  @page {
+    size: A4;
+    margin: 14mm 12mm;
+  }
+
+  /* ---------- 浅色 tokens：改这里就是改打印配色 ----------
+     与 globals.css 的 @theme 一一对应；色相仍是那一个冷色，
+     signal 落到深冷蓝，保证黑白打印下也有足够对比度 */
+  :root {
+    --color-void: #ffffff;
+    --color-abyss: #f3f5f7;
+    --color-surface: #ffffff;
+    --color-surface-2: #f1f4f6;
+    --color-raise: #e8edf1;
+    --color-hairline: #8c97a3;
+    --color-hairline-soft: #c2cbd4;
+    --color-ink: #14181d;
+    --color-ink-dim: #2e3742;
+    --color-ink-faint: #5a6572;
+    --color-signal: #33566b;
+    --color-signal-dim: #7d94a3;
+
+    --foreground-rgb: 20, 24, 29;
+    --background-rgb: 255, 255, 255;
+  }
+
+  /* ---------- 屏幕专属构件不上纸 ---------- */
+  header,
+  footer,
+  nav,
+  .grain-layer,
+  .star-field,
+  .scroll-cue,
+  .caret,
+  .ant-message,
+  .ant-modal-root {
+    display: none !important;
+  }
+
+  /* 聚光灯是 hover 态的 radial-gradient，opacity 强制归一后会显形，直接摘掉 */
+  .spotlight::after {
+    content: none;
+  }
+
+  /* ---------- 动效强制落终态 ----------
+     opacity/animation 全局重置是安全的；transform 只重置 Work 页——
+     SVG 的 transform 是表现属性，全局 transform:none 会拆掉
+     SheetDraw 这类图纸的几何（虽然打印首页不是目标，也别留雷） */
+  *,
+  *::before,
+  *::after {
+    opacity: 1 !important;
+    animation: none !important;
+    transition: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+  }
+
+  .work-page *,
+  .work-page *::before,
+  .work-page *::after {
+    transform: none !important;
+  }
+
+  /* ---------- 帧：保留线型，去掉屏幕态 ---------- */
+  .frame {
+    background: transparent;
+    padding: 12px 14px;
+  }
+
+  /* 选中态是屏幕概念，纸上所有常规帧一视同仁；
+     间章（hidden-edge）的虚线身份保留 */
+  .frame[data-active="true"]:not(.frame-hidden-edge) {
+    border-color: var(--color-hairline);
+    background: transparent;
+  }
+  .frame[data-active="true"]:not(.frame-hidden-edge)::before {
+    border-style: dashed;
+    border-color: var(--color-hairline-soft);
+  }
+
+  /* ---------- Work 页版面 ---------- */
+  .work-page {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .section-shell {
+    max-width: none;
+    padding-inline: 0;
+  }
+
+  .work-page h1 {
+    font-size: 26px;
+    margin-top: 10px;
+  }
+
+  .work-page > p {
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .work-skills {
+    margin-top: 16px;
+    break-inside: avoid;
+  }
+
+  .work-chapters {
+    display: block;
+    margin-top: 18px;
+  }
+
+  .work-chapter {
+    margin-bottom: 16px;
+    /* 章节允许跨页（单章可能超过一页），但标题块必须咬住正文 */
+    break-inside: auto;
+  }
+
+  .work-chapter .frame > div:first-child {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    break-after: avoid;
+  }
+
+  /* ---------- 简历正文 ----------
+     body 前缀提权：不依赖与 markdown.scss 的打包先后顺序 */
+  body .markdown-body {
+    --fgColor-default: #14181d !important;
+    --bgColor-default: unset !important;
+  }
+
+  body .work-markdown.markdown-body {
+    font-size: 13px;
+    line-height: 1.7;
+
+    h2 {
+      font-size: 15px;
+      margin-top: 6px;
+      padding-bottom: 0;
+      break-after: avoid;
+    }
+
+    h3 {
+      font-size: 12px;
+      margin-top: 12px;
+      break-after: avoid;
+    }
+
+    p {
+      margin-bottom: 8px;
+    }
+
+    hr {
+      margin: 12px 0;
+    }
+
+    ul li,
+    ol li {
+      margin-bottom: 3px;
+      break-inside: avoid;
+    }
+
+    /* 方点记号改用 border 画：4px 盒子 + 2px 边框 = 实心方点，
+       不依赖"打印背景图形"开关 */
+    ul li::before {
+      background: transparent;
+      border: 2px solid var(--color-ink-faint);
+      box-sizing: border-box;
+    }
+
+    blockquote {
+      margin: 10px 0;
+    }
+
+    code {
+      background: transparent;
+    }
+
+    table {
+      font-size: 12px;
+    }
+
+    tr:nth-child(2n) {
+      background: transparent;
+    }
+  }
+}
